@@ -39,6 +39,7 @@ Open `index.html` in a browser with WebGL, or serve the folder (`npx serve .`). 
 - `siblings.js`: asking your family to adopt another kid, and playing with your brothers and sisters.
 - `body.js`: how your body works in your life: deaf and signing, one leg with crutches or a wheelchair, or a wheelchair.
 - `accounts.js`: players on one device (top right). Each player has their own name, picture and saved game.
+- `bonus.js`: little hidden socks to collect, vanishing stairs and the rainbow glass bridge in the obby.
 - `fallapart.js`: in the obby you fall apart into pieces when you lose.
 - `net.js`: playing with a friend with a room code. Uses `peerjs.min.js` (PeerJS, MIT license) to connect two games.
 - `sound.js`: the crying sound, made by code while somebody cries. It is the only sound in the game.
@@ -57,7 +58,7 @@ Open `index.html` in a browser with WebGL, or serve the folder (`npx serve .`). 
 - `main.js`: sock artwork, sock colors, pattern and face names, the `ink` color, coin display.
 
 To restore the original look, replace these three with the original page (and any files it links to).
-Scripts must load in this order: accounts, three, main, runner, accessories, clothes, boutique, pictures, course, bots, crash, rides, chat, town, life, people, townsfolk, voices, care, outings, scenes, homelife, friends, worry, interact, typing, kids, carrier, stroller, nursery, carseat, arrange, sitter, farewell, siblings, land, fashion, listen, swim, body, obby, look, fallapart, sound, peerjs.min, net.
+Scripts must load in this order: accounts, three, main, runner, accessories, clothes, boutique, pictures, course, bots, crash, rides, chat, town, life, people, townsfolk, voices, care, outings, scenes, homelife, friends, worry, interact, typing, kids, carrier, stroller, nursery, carseat, arrange, sitter, farewell, siblings, land, fashion, listen, swim, body, obby, look, fallapart, bonus, sound, peerjs.min, net.
 
 ## Saved progress (localStorage)
 

@@ -1,6 +1,6 @@
 // ---- players on this device: each one has their own name, picture and saved game ----
 // Every save the game makes is kept under the player's own name. The first player keeps the saves that were here before.
-const SAVED=['sockcoins','sockStyle','runnerItems','obbySave','sockLife','sockBots']
+const SAVED=['sockcoins','sockStyle','runnerItems','obbySave','sockLife','sockBots','sockFinds','sockLifeBackup']
 const acctPics=['🦊','🐼','🐸','🦄','🐱','🐶','🐵','🐯','🐰','🐨','🐙','🦖','🐝','🦋','🐧','🌟']
 const realLS=window.localStorage
 let accts={list:[{id:'p1',name:'',pic:'🦊'}],cur:'p1'}

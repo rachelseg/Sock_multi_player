@@ -88,7 +88,7 @@ if(floor>=0)extraJump=true
 if(buffer>0&&floor<0&&extraJump&&jet&&!climb){vy=jumpV;extraJump=false;buffer=0}
 if(buffer>0&&floor>=0){vy=rows[floor].type==="b"?13:rows[floor].belt?12.65:jumpV;floor=-1;buffer=0}
 buffer-=dt
-let [dx,dz]=climb?rawDir():walkDir(),m=(gear==='car'?11.5:speed)*dt/Math.max(1,Math.hypot(dx,dz))
+let [dx,dz]=climb?rawDir():walkDir(),m=(gear==='car'?11.5:speed*(typeof fast!=='undefined'&&fast>0?1.55:1))*dt/Math.max(1,Math.hypot(dx,dz))
 if(climb){
 pos.y=Math.max(climb.low,Math.min(climb.h,pos.y-dz*dt*(gear==='car'?11:4.6)));vy=buffer=0;shadow.visible=false
 if(pos.y>=climb.h){pos.z=climb.z+1.66;step=floor=climb.i;groundY=climb.h;climb=null;notice=0}

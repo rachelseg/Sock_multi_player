@@ -2,6 +2,8 @@
 // Each game sends where its player is about 12 times a second, and anything they say.
 // On GitHub it connects through PeerJS (a free connection service). Add ?local to the address to test two tabs on one computer.
 const NET={on:false,code:'',host:false,peer:null,conn:null,ch:null,friend:null,role:'',offset:0,quiet:false,sent:0,last:''}
+// a little note in the top left corner when your friend comes or goes
+function toast(text){let box=$('toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');document.body.append(box)}let t=document.createElement('div');t.className='toast';t.textContent=text;box.append(t);setTimeout(()=>t.classList.add('out'),4200);setTimeout(()=>t.remove(),4800)}
 const codeLetters='ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 const peerIdOf=c=>'sockrescue-v1-'+c
 function netSend(o){if(!NET.on)return;try{if(NET.ch)NET.ch.postMessage({from:NET.me,...o});else if(NET.conn?.open)NET.conn.send(o)}catch{}}
@@ -19,14 +21,14 @@ if(local()){NET.ch=new BroadcastChannel('sock-'+c);NET.ch.onmessage=e=>{if(e.dat
 let P=peerjs.Peer;if(NET.host){NET.peer=new P(peerIdOf(c));NET.peer.on('connection',conn=>{if(NET.conn?.open){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),500)});return}wire(conn)})}
 else{NET.peer=new P();NET.peer.on('open',()=>wire(NET.peer.connect(peerIdOf(c),{reliable:true})))}
 NET.peer.on('error',e=>{let t=e.type==='unavailable-id'?'That room code is busy. Try again!':e.type==='peer-unavailable'?'No room called '+NET.code+'. Check the code, and make sure your friend’s game is open.':e.type==='network'||e.type==='server-error'||e.type==='socket-error'?'Could not reach the internet to find your friend. Some school or work networks block this.':'Connection problem: '+e.type;say('😕 '+t,5);if(e.type!=='disconnected')netLeave(false)})}
-function wire(conn){NET.conn=conn;conn.on('open',()=>netSend(myCard()));conn.on('data',hear);conn.on('close',()=>{if(NET.friend)say('👋 '+NET.friend.name+' left the game',3.5);dropFriend();NET.conn=null;netButton()})}
+function wire(conn){NET.conn=conn;conn.on('open',()=>netSend(myCard()));conn.on('data',hear);conn.on('close',()=>{if(NET.friend)toast('👋 '+NET.friend.name+' left the game');dropFriend();NET.conn=null;netButton()})}
 function netLeave(tell){if(tell)netSend({t:'bye'});try{NET.ch?.close()}catch{}try{NET.conn?.close()}catch{}try{NET.peer?.destroy()}catch{}NET.ch=NET.conn=NET.peer=null;let was=NET.on;NET.on=false;NET.code='';dropFriend();if(was&&NET.role)restoreLife();NET.role='';NET.offset=0;NET.seed=null;netButton()}
 // ---- hearing the other game ----
 function hear(m){if(!m||typeof m!=='object')return
 if(m.t==='knock'){netSend(myCard());return}
 if(m.t==='full'){say('😕 That room already has two players',3);netLeave(false);return}
-if(m.t==='bye'){if(NET.friend)say('👋 '+NET.friend.name+' left the game',3.5);dropFriend();return}
-if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());say('👫 '+NET.friend.name+' joined! Tap 👫 to go to them',4.5);chatLine('👫',NET.friend.name+' is here!','#ffd84a');if(!NET.host&&!NET.role)setTimeout(chooseRole,600);if(!party&&run)sameCourse()}netButton();return}
+if(m.t==='bye'){if(NET.friend)toast('👋 '+NET.friend.name+' left the game');dropFriend();return}
+if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());toast(NET.friend.pic+' '+NET.friend.name+' joined your game!');say('👫 Tap 👫 to go to '+NET.friend.name,3);chatLine('👫',NET.friend.name+' is here!','#ffd84a');if(!NET.host&&!NET.role)setTimeout(chooseRole,600);if(!party&&run)sameCourse()}netButton();return}
 if(!NET.friend)return
 if(m.t==='at'){let f=NET.friend;f.at=m;return}
 if(m.t==='say'&&typeof m.text==='string'){let text=m.text.slice(0,120);if(NET.friend.root){let b=NET.friend.voice={root:NET.friend.root,name:NET.friend.name,tint:'#ffd84a'};speak(b,text);b.bubble.position.y=2.6*NET.friend.size+.4+b.bubble.scale.y/2;setTimeout(()=>b.bubble&&hush(b),3200)}else chatLine(NET.friend.name,text,'#ffd84a');return}
