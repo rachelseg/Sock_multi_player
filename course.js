@@ -1,4 +1,4 @@
-// The course: 200 sections of 10 platforms, then the giant dryer and the sock drawer.
+// The course: 200 sections of 10 platforms (400 stages, a checkpoint every 5 platforms), then the giant dryer and the sock drawer.
 // makeCourse() decides where everything is; drawRow() builds one platform's visuals when you get near it.
 const LAST=2000,GAP=5.35,BOSS_Z=-LAST*GAP-7
 let drawn=new Set()
@@ -117,7 +117,7 @@ if(r.title)sign(r.title,.91,group(3.3,0,-1.1,p))
 if(i>0&&i%25===0)sign('★ SHOP',i%10===5?1.75:1.62,group(3.15,0,boss?8:0,p))
 if(end){block(0,.95,-2.1,6,2,.3,'#bd694b',p);for(let a of [-1,1])block(a*2.88,.4,0,.23,.8,l,'#e89a59',p);block(0,.18,2.16,6,.5,.18,'#ffc376',p);block(0,.23,2.34,1.4,.19,.2,ink,p);sign('SOCK DRAWER',2.55,p)}
 else if(boss)makeBoss(r)
-else if(save&&i){sign('★ '+i+' ★',.62,group(-4,0,-1.46,p));let f=group(w/2-.4,0,-l/2+.4,p);tube(f,0,1.1,0,.05,2.2,'#ffffff');let fl=block(.42,1.95,0,.8,.5,.05,i>checkpoint?'#ff4f8b':'#39e08b',f);r.flag=fl}
+else if(save&&i){sign('STAGE '+(i/5),.62,group(-4,0,-1.46,p));let f=group(w/2-.4,0,-l/2+.4,p);tube(f,0,1.1,0,.05,2.2,'#ffffff');let fl=block(.42,1.95,0,.8,.5,.05,i>checkpoint?'#ff4f8b':'#39e08b',f);r.flag=fl}
 if(type==='l'||type==='r'){
 r.beam=group(0,0,0,p);let b=block(0,.19,0,w,.13,.13,'#ff1656',r.beam);b.material.emissive.set('#ff0033');block(0,.22,.075,w,.045,.02,'white',r.beam)
 for(let side of [-1,1])block(side*w/2,.23,0,.27,.46,.43,ink,r.beam);if(type==='l')r.beam.position.z=.82}

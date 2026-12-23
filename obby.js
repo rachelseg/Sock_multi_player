@@ -2,7 +2,7 @@ const T=THREE,c=$('board'),d=$('popup'),held=new Set()
 let renderer,scene,cam,hero,bubble,shadow,level=1,run=false,shield=false,ghost=0,rows=[],last=0,clock=0,notice=0,floor=0,vy=0,buffer=0,checkpoint=0,step=0,raf,dead=false
 const speed=7.4,gravity=25,jumpV=10.8
 function coins(n){record+=n;score();try{localStorage.sockcoins=record}catch{}}
-function modal(t,m,btn,fn,edit=true){$('items').hidden=true;run=false;held.clear();cancelAnimationFrame(raf);$('title').textContent=t;$('msg').textContent=m;$('ok').textContent=btn;$('edit').hidden=!edit;$('ok').onclick=()=>{d.close();fn()};d.showModal()}
+function modal(t,m,btn,fn,edit=true){$('talkform')?.remove();$('items').hidden=true;run=false;held.clear();cancelAnimationFrame(raf);$('title').textContent=t;$('msg').textContent=m;$('ok').textContent=btn;$('edit').hidden=!edit;$('ok').onclick=()=>{d.close();fn()};d.showModal()}
 $('edit').onclick=()=>{$('jump').textContent='JUMP';d.close();$('home').hidden=false;$('arena').hidden=true;$('person').click()}
 d.oncancel=e=>e.preventDefault()
 $('pause').onclick=()=>modal('Laundry break','Your socks are safe for now.','Resume',resume)
@@ -12,10 +12,12 @@ function say(t,n=2){$('tip').textContent=t;notice=n}
 // restart for free: back to your checkpoint, or the whole obby from stage 1
 // the farthest checkpoint you ever reached; you can go back to any checkpoint up to it
 var best=0
-function goStage(n){n=Math.max(0,Math.min(best,n));n-=n%5;resume();saved=checkpoint=n;persist();spawn();say(n?'📍 Stage '+n+'. Go go go!':'🔄 Back to the start. Go go go!',2)}
-function stageMenu(){let marks=[0];for(let k=25;k<=best;k+=k<100?25:100)marks.push(k);if(best&&!marks.includes(best))marks.push(best);menu('🗺️ Pick a stage','You can go to any checkpoint you have reached, up to stage '+best+'. Type a number or tap one.',marks.map(n=>[n?'📍 Stage '+n+(n===best?' (farthest)':''):'🔄 Stage 1 (the start)',()=>goStage(n)]));let form=typeForm(t=>{let n=parseInt(t,10);if(!Number.isFinite(n))return say('Type a stage number',1.5);if(n>best)return say('You have only reached stage '+best+' so far',2);d.close();goStage(n)},'Stage number, like 120');form.id='talkform';let inp=form.querySelector('input');if(inp){inp.inputMode='numeric'}form.querySelector('button').textContent='Go!';$('items').before(form)}
-function restartMenu(){if(party||apart>0||$('arena').hidden)return;menu('↺ Restart','It’s free! Your coins stay with you.',[['📍 Back to my last checkpoint'+(checkpoint?' ('+checkpoint+')':''),()=>{resume();spawn();say('📍 Back at checkpoint '+checkpoint,1.6)}],['🗺️ Pick any stage I have reached',stageMenu],['🔄 Start the obby over from stage 1',()=>menu('🔄 Start over?','You go back to stage 1. You keep your coins and clothes, and you can still jump back to any stage you have reached.',[['Yes, start over!',()=>{resume();saved=checkpoint=0;persist();spawn();say('🔄 Back to the start. Go go go!',2)}],['No, keep my place',()=>resume()]])]])}
-function skipCheckpoint(){if(!run||party||apart>0)return;if(checkpoint>=LAST)return;if(record<100)return say('You need 100 🪙 to skip. You have '+record,2);let next=Math.min(LAST,checkpoint-checkpoint%5+5);coins(-100);saved=checkpoint=next;persist();spawn();say('⏭ Skipped to checkpoint '+next+'!',2)}
+// a stage is one checkpoint: every 5 obstacles. The obby has 400 stages, then the dryer.
+const STAGES=LAST/5,stageAt=i=>Math.floor(Math.min(i,LAST)/5),stageName=i=>stageAt(i)?'Stage '+stageAt(i):'the start'
+function goStage(n){n=Math.max(0,Math.min(best,n*5));n-=n%5;resume();saved=checkpoint=n;persist();spawn();say(n?'📍 '+stageName(n)+'. Go go go!':'🔄 Back to the start. Go go go!',2)}
+function stageMenu(){let top=stageAt(best),marks=[0];for(let k=5;k<=top;k+=k<20?5:k<100?20:50)marks.push(k);if(top&&!marks.includes(top))marks.push(top);menu('🗺️ Pick a stage','You can go to any stage you have reached, up to stage '+top+' of '+STAGES+'. Type a number or tap one.',marks.map(n=>[n?'📍 Stage '+n+(n===top?' (farthest)':''):'🔄 The start',()=>goStage(n)]));let form=typeForm(t=>{let n=parseInt(t,10);if(!Number.isFinite(n))return say('Type a stage number',1.5);if(n>top)return say('You have only reached stage '+top+' so far',2);d.close();goStage(n)},'Stage number, like 25');form.id='talkform';let inp=form.querySelector('input');if(inp){inp.inputMode='numeric'}form.querySelector('button').textContent='Go!';$('items').before(form)}
+function restartMenu(){if(party||apart>0||$('arena').hidden)return;menu('↺ Restart','It’s free! Your coins stay with you.',[['📍 Back to my last checkpoint'+(checkpoint?' (stage '+stageAt(checkpoint)+')':''),()=>{resume();spawn();say('📍 Back at '+stageName(checkpoint),1.6)}],['🗺️ Pick any stage I have reached',stageMenu],['🔄 Start the obby over',()=>menu('🔄 Start over?','You go back to the start. You keep your coins and clothes, and you can still jump back to any stage you have reached.',[['Yes, start over!',()=>{resume();saved=checkpoint=0;persist();spawn();say('🔄 Back to the start. Go go go!',2)}],['No, keep my place',()=>resume()]])]])}
+function skipCheckpoint(){if(!run||party||apart>0)return;if(checkpoint>=LAST)return;if(record<100)return say('You need 100 🪙 to skip. You have '+record,2);let next=Math.min(LAST,checkpoint-checkpoint%5+5);coins(-100);saved=checkpoint=next;persist();spawn();say('⏭ Skipped to stage '+stageAt(next)+'!',2)}
 function buy(k){if(!run)return
 if(k==='shield'&&shield||k==='ghost'&&ghost>0)return
 let cost=k==='shield'?5:8;if(record<cost)return say('Need '+(cost-record)+' more coins')
@@ -52,7 +54,7 @@ function resume(){resize();run=true;last=performance.now();raf=requestAnimationF
 function game(){
 $('home').hidden=true;$('arena').hidden=false;$('team').textContent=$('names').value||'My socks'
 if(!renderer){try{renderer=new T.WebGLRenderer({canvas:c,antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio))}catch{modal('3D graphics unavailable','Open this game in a browser with WebGL enabled.','Back',()=>$('edit').click(),false);return}}
-checkpoint=saved;clock=ghost=0;shield=false;crew=[];setup();if(saved===LAST+1||skipping){skipping=false;checkpoint=LAST;spawn();startBots();enterParty();resume();return}lap=done;spawn();startBots();rideBar();talkWait=1.6;say(checkpoint===LAST?'Hit all 3 switches!':checkpoint?'Checkpoint '+checkpoint+' • Keep going!':'Walk up the ramp • Hold forward to climb',3);resume()}
+checkpoint=saved;clock=ghost=0;shield=false;crew=[];setup();if(saved===LAST+1||skipping){skipping=false;checkpoint=LAST;spawn();startBots();enterParty();resume();return}lap=done;spawn();startBots();rideBar();talkWait=1.6;say(checkpoint===LAST?'Hit all 3 switches!':checkpoint?'Stage '+stageAt(checkpoint)+' • Keep going!':'Walk up the ramp • Hold forward to climb',3);resume()}
 $('start').onclick=game
 $('skip').onclick=()=>{if(saved===LAST+1){saved=0;grabbed.clear();persist()}else skipping=true;game()}
 $('toparty').onclick=()=>{if(run&&!party){held.clear();buffer=vy=0;enterParty()}}
@@ -141,12 +143,12 @@ let [dx,dz]=climb?rawDir():walkDir()
 pose(hero,climb?clock:strideTime(whole,!!(dx||dz)),!!(dx||dz),!!climb,climb?0:dx||dz?Math.atan2(-dx,-dz):0,!climb&&(party?gear!=='car'&&gear!=='carpet'&&pos.y>.06:floor<0))
 if(party)partyCamera(pos);looseTick(whole);if(!party&&shake)cam.position.x+=shake*.25*Math.sin(clock*70);rideFrame(whole);lifeFrame(whole);folkFrame(whole);if(hero.userData.faded!==!!ghost){hero.userData.faded=!!ghost;hero.userData.rig.body.traverse(a=>{if(a.material){a.material.transparent=!!ghost||a.isSprite===true||a.userData.decal===true;a.userData.solid??=a.material.opacity;a.material.opacity=a.userData.solid*(ghost?.43:1);a.material.needsUpdate=true}})}
 $('shopRow').hidden=party||!atShop()
-$('time').textContent=party?(!inMeadow(hero.position)?(inFash()?innerWidth<620?'👗':'👗 Style City':inLand()?innerWidth<620?'🧦':'🧦 Lost Socks':innerWidth<620?'🏘️':'🏘️ Neighborhood'):gear==='carpet'?hero.position.y.toFixed(1)+' m • '+ringScore+'/10':gear==='car'?'Gate '+gateScore+'/8 • 💥 '+smashed:'🎈 '+popped+'/12'+(gear==='sword'?' • 💥 '+smashed:'')):step>=LAST?(off?'Drawer →':'Boss '+pads.filter(p=>p.on).length+'/3'):step+' / '+LAST
+$('time').textContent=party?(!inMeadow(hero.position)?(inFash()?innerWidth<620?'👗':'👗 Style City':inLand()?innerWidth<620?'🧦':'🧦 Lost Socks':innerWidth<620?'🏘️':'🏘️ Neighborhood'):gear==='carpet'?hero.position.y.toFixed(1)+' m • '+ringScore+'/10':gear==='car'?'Gate '+gateScore+'/8 • 💥 '+smashed:'🎈 '+popped+'/12'+(gear==='sword'?' • 💥 '+smashed:'')):step>=LAST?(off?'Drawer →':'Boss '+pads.filter(p=>p.on).length+'/3'):(innerWidth<620?'':'Stage ')+stageAt(step)+' / '+STAGES
 $('skipcp').hidden=checkpoint>=LAST;$('shield').textContent=shield?'Shield ✓':'Shield · 5 🪙';$('ghost').textContent=ghost?'Invisible '+ghost.toFixed(1)+'s':'Invisible · 8 🪙'
 drawView();if(run)raf=requestAnimationFrame(frame)}
 let climb=null,boss,pads=[],gusts=[],off=false,arenaTime=0,saved=0,grabbed=new Set()
 try{let v=JSON.parse(localStorage.obbySave);if(v){saved=v.n||v.saved<100?v.saved:100;if(v.n&&v.n!==LAST&&v.saved>=v.n+1)saved=LAST+1;else if(v.n&&v.n!==LAST&&v.saved>LAST)saved=LAST;grabbed=new Set(v.grabbed);done=!!v.done||v.saved===LAST+1||!v.n&&v.saved>100;best=v.n===LAST?Math.max(v.best||0,saved<=LAST?saved:0):Math.min(v.saved||0,v.n||0,LAST);best-=best%5}}catch{}
-function persist(){try{if(saved<=LAST)best=Math.max(best,saved);localStorage.obbySave=JSON.stringify({saved,grabbed:[...grabbed],n:LAST,done,best})}catch{}$('start').textContent=saved===LAST+1?'Enter party ▶':saved?'Resume at '+saved+' ▶':'Play 3D obby ▶';$('skip').hidden=!done;$('skip').textContent=saved===LAST+1?'↺ Course':'🎉 Party'}
+function persist(){try{if(saved<=LAST)best=Math.max(best,saved);localStorage.obbySave=JSON.stringify({saved,grabbed:[...grabbed],n:LAST,done,best})}catch{}$('start').textContent=saved===LAST+1?'Enter party ▶':saved?'Resume at stage '+stageAt(saved)+' ▶':'Play 3D obby ▶';$('skip').hidden=!done;$('skip').textContent=saved===LAST+1?'↺ Course':'🎉 Party'}
 persist()
 function makeBoss(r){
 let p=r.p
@@ -338,7 +340,7 @@ if(r.fade)r.touched=true
 if(r.halves&&Math.sign(pos.x-r.x||1)===r.lavaSide&&Math.abs(pos.x-r.x)>.15){hit(false,'Ouch! The floor is lava!');return true}
 if(r.zig==='slide'||rows[i+1]?.zig==='slide')pos.z-=3*1/60
 if(r.shape==='ball'&&pos.y<r.h-.12){let x=pos.x-r.x,z=pos.z-r.z,d=Math.hypot(x,z);pos.x-=x/d*.02;pos.z-=z/d*.02}
-if(r.save&&i>checkpoint){saved=checkpoint=i;persist();if(i%25===0||Math.random()<.2)talkAbout('checkpoint');say(i===LAST?'Boss! Step on all 3 yellow switches':i%25===0?'Checkpoint saved • Shop open!':'★ Checkpoint '+i+' saved!')}
+if(r.save&&i>checkpoint){saved=checkpoint=i;persist();if(i%25===0||Math.random()<.2)talkAbout('checkpoint');say(i===LAST?'Boss! Step on all 3 yellow switches':i%25===0?'Checkpoint saved • Shop open!':'★ Stage '+stageAt(i)+' saved!')}
 if(i===LAST&&!off)for(let pad of pads)if(!pad.on&&Math.hypot(pad.position.x-pos.x+r.x,pad.position.z-pos.z+r.z)<1.58){pad.on=true;pad.children[0].material.color.set('#39ffac');coins(2);let n=pads.filter(a=>a.on).length;say(n+'/3 switches!');if(n===3){off=true;boss.visible=false;say('Dryer defeated! Jump to the drawer!',4)}}
 if(i===rows.length-1){if(!off){hit(false,'The dryer caught you!');return true}coins(25);saved=LAST+1;persist();enterParty();return true}}
 // flat strip that follows a path, with clean corners
@@ -354,3 +356,4 @@ $('bots').onclick=()=>{botsOn=!botsOn;try{localStorage.sockBots=botsOn?'on':'off
 function botLabel(){$('bots').textContent='🏁 Bots: '+(botsOn?'on':'off');$('bots').setAttribute('aria-pressed',botsOn)}
 botLabel()
 setupTalk()
+d.addEventListener('close',()=>$('talkform')?.remove())
