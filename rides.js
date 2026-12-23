@@ -104,7 +104,7 @@ let u=ground(pos.x,pos.z,-1e9,pos.y+.05);shadow.visible=!!u;if(u)shadow.position
 for(let i of drawn){let q=rows[i];if(q.coin?.visible&&Math.abs(pos.x-q.x)<1.9&&Math.abs(pos.z-q.z)<2&&pos.y<q.h+3.4&&pos.y>q.h-1.5){coins(1);q.coin.visible=false;grabbed.add(i);persist()}}
 let save=Math.floor(Math.min(step,LAST)/5)*5;if(save>checkpoint){saved=checkpoint=save;persist();say(save===LAST?'Fly low over all 3 switches!':'★ Checkpoint '+save+' saved!')}
 if(step===LAST&&pos.y<r.h+2.6||step===LAST+1&&pos.y<r.h+4)stand(step,r,pos,false)}
-function rideBar(){let show=party||lap;$('loot').hidden=!show;$('sword').hidden=$('prize').hidden=$('life').hidden=$('map').hidden=!party;$('toparty').hidden=!(done&&!party);gearBar()}
+function rideBar(){let show=party||lap;$('loot').hidden=!show;$('sword').hidden=$('prize').hidden=$('life').hidden=$('map').hidden=!party;$('toparty').hidden=party;lifeButton();gearBar()}
 // going back in through the portal, or straight to the party
 function enterCourse(from,ride){
 crew=riders().map(b=>[b.name,b.ride]);checkpoint=saved=from;if(!from)grabbed.clear();persist();clock=ghost=0;shield=false;setup();lap=true;spawn();startBots();rideBar();equip(ride);say(ride==='car'?'Drive! Space hops over gaps':ride==='carpet'?'Fly! Space ↑ or X ↓':'Back in the course!',3);resume()}

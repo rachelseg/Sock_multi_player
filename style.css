@@ -211,3 +211,4 @@ dialog p{margin:10px 0 18px;font-weight:500}
 #lobby button{border-radius:0;font-size:18px;font-weight:800;padding:12px 20px}#lobby .lgo{background:#ff4f8b;color:#fff}#lobby .lgo:disabled{background:#e5e0f3;color:#9b94b5}#lobby .lalt{background:#ffe9a8}#lobby .lleave{border-radius:0 0 26px 26px;background:#fff;color:#6a6480}
 #lobby p{color:#6a6480;font-weight:700}#lobby .lwait{font-size:18px;color:#5b3fd6;animation:lpulse 1.4s infinite}@keyframes lpulse{50%{opacity:.5}}
 #countdown{position:fixed;inset:0;z-index:31;display:grid;place-items:center;font-size:min(34vw,220px);font-weight:900;color:#fff;-webkit-text-stroke:6px #24233c;pointer-events:none}#countdown[hidden]{display:none}#countdown.pop{animation:cpop .85s ease-out}@keyframes cpop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.9}}
+#toparty.locked{background:#ece8f7;color:#7a7394}

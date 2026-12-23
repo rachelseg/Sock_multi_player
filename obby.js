@@ -57,7 +57,7 @@ if(!renderer){try{renderer=new T.WebGLRenderer({canvas:c,antialias:true});render
 checkpoint=saved;clock=ghost=0;shield=false;crew=[];setup();if(saved===LAST+1||skipping){skipping=false;checkpoint=LAST;spawn();startBots();enterParty();resume();return}lap=done;spawn();startBots();rideBar();talkWait=1.6;say(checkpoint===LAST?'Hit all 3 switches!':checkpoint?'Stage '+stageAt(checkpoint)+' • Keep going!':'Walk up the ramp • Hold forward to climb',3);resume()}
 $('start').onclick=game
 $('skip').onclick=()=>{if(saved===LAST+1){saved=0;grabbed.clear();persist()}else skipping=true;game()}
-$('toparty').onclick=()=>{if(run&&!party){held.clear();buffer=vy=0;enterParty()}}
+$('toparty').onclick=()=>{if(!run||party)return;if(!lifeOpen())return say('🔒 Reach stage '+LIFE_AT/5+' to unlock Life! You are on stage '+stageAt(Math.max(checkpoint,best)),2.6);held.clear();buffer=vy=0;enterParty()}
 $('do').onclick=doIt;$('skipact').onclick=skipAct;$('life').onclick=()=>{if(run&&party&&!act)lifeMenu()};$('map').onclick=()=>{if(run&&party&&!act)mapMenu()}
 $('ride').onclick=()=>{if(run)callCrew()}
 function hit(fall,reason){talkAbout('youfell');if(lap&&!shield){spawn();say('Back to checkpoint '+checkpoint);return}
@@ -148,7 +148,11 @@ $('skipcp').hidden=checkpoint>=LAST;$('shield').textContent=shield?'Shield ✓':
 drawView();if(run)raf=requestAnimationFrame(frame)}
 let climb=null,boss,pads=[],gusts=[],off=false,arenaTime=0,saved=0,grabbed=new Set()
 try{let v=JSON.parse(localStorage.obbySave);if(v){saved=v.n||v.saved<100?v.saved:100;if(v.n&&v.n!==LAST&&v.saved>=v.n+1)saved=LAST+1;else if(v.n&&v.n!==LAST&&v.saved>LAST)saved=LAST;grabbed=new Set(v.grabbed);done=!!v.done||v.saved===LAST+1||!v.n&&v.saved>100;best=v.n===LAST?Math.max(v.best||0,saved<=LAST?saved:0):Math.min(v.saved||0,v.n||0,LAST);best-=best%5}}catch{}
-function persist(){try{if(saved<=LAST)best=Math.max(best,saved);localStorage.obbySave=JSON.stringify({saved,grabbed:[...grabbed],n:LAST,done,best})}catch{}$('start').textContent=saved===LAST+1?'Enter party ▶':saved?'Resume at stage '+stageAt(saved)+' ▶':'Play 3D obby ▶';$('skip').hidden=!done;$('skip').textContent=saved===LAST+1?'↺ Course':'🎉 Party'}
+// Life opens once you reach stage 10
+var LIFE_AT=50
+function lifeOpen(){return done||best>=(LIFE_AT||50)}
+function lifeButton(){let b=$('toparty');b.textContent=lifeOpen()?'🏘️ Skip to life':'🔒 Life opens at stage '+LIFE_AT/5;b.classList.toggle('locked',!lifeOpen())}
+function persist(){let was=lifeOpen();try{if(saved<=LAST)best=Math.max(best,saved);localStorage.obbySave=JSON.stringify({saved,grabbed:[...grabbed],n:LAST,done,best})}catch{}$('start').textContent=saved===LAST+1?'Enter party ▶':saved?'Resume at stage '+stageAt(saved)+' ▶':'Play 3D obby ▶';$('skip').hidden=!lifeOpen();$('skip').textContent=saved===LAST+1?'↺ Course':'🏘️ Go to life';lifeButton();if(!was&&lifeOpen()&&run&&!party)setTimeout(()=>say('🏘️ Life is unlocked! Tap “Skip to life” any time',4),1200)}
 persist()
 function makeBoss(r){
 let p=r.p

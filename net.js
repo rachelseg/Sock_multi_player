@@ -31,6 +31,7 @@ if(m.t==='bye'){if(NET.friend)toast('👋 '+NET.friend.name+' left the game');dr
 if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());toast(NET.friend.pic+' '+NET.friend.name+' joined your game!');say('👫 Tap 👫 to go to '+NET.friend.name,3);chatLine('👫',NET.friend.name+' is here!','#ffd84a');}netButton();lobbyDraw();return}
 if(!NET.friend)return
 if(m.t==='at'){NET.friend.at=m;return}
+if(m.t==='go'&&m.what==='tolife')return friendToLife()
 if(m.t==='go'&&!NET.host)return startTogether(m.what)
 if(m.t==='say'&&typeof m.text==='string'){let text=m.text.slice(0,120);if(NET.friend.root){let b=NET.friend.voice={root:NET.friend.root,name:NET.friend.name,tint:'#ffd84a'};speak(b,text);b.bubble.position.y=2.6*NET.friend.size+.4+b.bubble.scale.y/2;setTimeout(()=>b.bubble&&hush(b),3200)}else chatLine(NET.friend.name,text,'#ffd84a');return}
 if(m.t==='age'&&NET.role&&life.started&&Number.isFinite(m.age)){NET.quiet=true;try{setAge(Math.max(0,m.age-(m.offset||0)+NET.offset),false)}finally{NET.quiet=false}return}
@@ -75,8 +76,8 @@ if(inRide())equip('walk');hero.position.set(a.x+1.2,Math.max(0,a.y),a.z+.6);say(
 // ---- one shared life ----
 function chooseRole(){let h=NET.friend?.life;if(!h)return
 let go=(role,offset,fam)=>()=>{resume();joinLife(role,offset,fam)},other=families.find(q=>q.id!==h.family)?.id
-menu('👫 Join '+NET.friend.name+'’s life?',NET.friend.name+' is '+h.age+(h.family?' and lives with the '+(families.find(q=>q.id===h.family)?.name||'')+' family':'')+'. Who will you be? Your own life is saved and comes back when you stop playing together.',[['👯 Their twin',go('twin',0,h.family)],['⬆️ Their big '+(look[1]>5?'brother':'sister'),go('big',2,h.family)],['⬇️ Their little '+(look[1]>5?'brother':'sister'),go('little',-Math.min(2,h.age),h.family)],['🤝 Their best friend from school',go('friend',0,h.family?other:'')],['🙂 Just play, keep my own life',()=>resume()]])}
-function joinLife(role,offset,fam){try{realLS.setItem((meAcct().id==='p1'?'':meAcct().id+':')+'sockLifeBackup',JSON.stringify(life))}catch{}let h=NET.friend.life;NET.role=role;NET.offset=offset
+menu('👫 Join '+NET.friend.name+'’s life?',NET.friend.name+' is '+h.age+(h.family?' and lives with the '+(families.find(q=>q.id===h.family)?.name||'')+' family':'')+'. Who will you be? Your own life is saved and comes back when you stop playing together.',[['👯 Twins — same family, same age',go('twin',0,h.family)],['🤝 Best friends — same age, your own family next door',go('friend',0,h.family?other:'')],['🏡 Live alongside each other — keep my own life',()=>{resume();if(NET.role)restoreLife();NET.role=null;if(!party)enterParty();setTimeout(()=>{goToFriend();say('🏡 You live your own life next to '+NET.friend.name+'!',3.5)},400)}]])}
+function joinLife(role,offset,fam){if(!NET.role)try{realLS.setItem((meAcct().id==='p1'?'':meAcct().id+':')+'sockLifeBackup',JSON.stringify(life))}catch{}let h=NET.friend.life;NET.role=role;NET.offset=offset
 life={...fresh0(),body:life.body,started:true,family:fam||h.family,age:Math.max(0,h.age+offset),sibs:role==='friend'?[]:h.sibs};if(life.age<6&&!life.family)life.family=h.family;centered=true;keepLife();resetFolk();setAge(life.age,true);netSend(myCard());let words={twin:'twin',big:'big '+(look[1]>5?'brother':'sister'),little:'little '+(look[1]>5?'brother':'sister'),friend:'best friend'}[role];remember('Joined '+NET.friend.name+'’s life as their '+words);if(!party)enterParty();setTimeout(()=>{goToFriend();say('👫 You are '+NET.friend.name+'’s '+words+'!',4)},400)}
 function restoreLife(){try{let k=(meAcct().id==='p1'?'':meAcct().id+':')+'sockLifeBackup',v=realLS.getItem(k);if(v){life=JSON.parse(v);realLS.removeItem(k);keepLife();resetFolk();if(life.started)setAge(life.age,true);else redress();say('🏡 You are back in your own life',3)}}catch{}}
 // growing up together
@@ -112,3 +113,10 @@ function netButton(){for(let b of document.querySelectorAll('.netbtn')){b.textCo
 for(let at of [document.querySelector('#arena .hud')]){let b=document.createElement('button');b.className='netbtn';b.onclick=()=>{if(run||party)friendMenu()};at.insertBefore(b,at.querySelector('.acct'))}
 netButton()
 addEventListener('beforeunload',()=>netSend({t:'bye'}))
+
+// ---- skipping to life together ----
+function friendToLife(){if(!NET.friend)return;closeLobby?.(false);if(d.open)d.close()
+if(inRide?.())equip('walk');if(!run){skipping=true;game()}else if(!party)enterParty();resume()
+let h=NET.friend.life;toast(NET.friend.pic+' '+NET.friend.name+' went to life — you came too!')
+if(h)setTimeout(chooseRole,600);else say('🏘️ '+NET.friend.name+' is starting a brand new life. Start yours too!',4)}
+$('toparty').addEventListener('click',()=>{if(!party||!NET.friend)return;netSend(myCard());netSend({t:'go',what:'tolife'});say('🏘️ Bringing '+NET.friend.name+' to life with you!',3)})
