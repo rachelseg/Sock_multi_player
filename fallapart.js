@@ -7,7 +7,7 @@ const isUnder=(o,q)=>{for(let a=o;a;a=a.parent)if(a===q)return true;return false
 function pieceTick(dt){if(!pieces.length)return;for(let k of pieces){k.v.y-=22*dt;k.g.position.addScaledVector(k.v,dt);k.g.rotation.x+=k.spin.x*dt;k.g.rotation.y+=k.spin.y*dt;k.g.rotation.z+=k.spin.z*dt;if(k.g.position.y<k.floor+.15&&k.v.y<0&&k.floor>-50){k.g.position.y=k.floor+.15;k.v.y*=-.35;k.v.x*=.6;k.v.z*=.6;k.spin.multiplyScalar(.6)}}}
 function clearPieces(){for(let k of pieces)k.g.removeFromParent();pieces=[]}
 const hit1=hit
-hit=function(fall,reason){if(party||apart>0)return;if(shield){return hit1(fall,reason)}breakApart();say(fall?'💥 Oof!':'💥 Bonk!',1);let wait=setInterval(()=>{if(apart>0)return;clearInterval(wait)},50);setTimeout(()=>{clearPieces();hero.visible=true;apart=0;if(!party)hit1(fall,reason)},1150)}
+hit=function(fall,reason){if(party||apart>0)return;if(shield||fall)return hit1(fall,reason);breakApart();say(fall?'💥 Oof!':'💥 Bonk!',1);let wait=setInterval(()=>{if(apart>0)return;clearInterval(wait)},50);setTimeout(()=>{clearPieces();hero.visible=true;apart=0;if(!party)hit1(fall,reason)},1150)}
 const update1=update
 update=function(dt){if(apart>0&&!party){apart-=dt;clock+=dt;vy=0;return}update1(dt)}
 const drawView2=drawView

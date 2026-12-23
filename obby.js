@@ -8,11 +8,13 @@ d.oncancel=e=>e.preventDefault()
 $('pause').onclick=()=>modal('Laundry break','Your socks are safe for now.','Resume',resume)
 $('help').onclick=()=>{let playing=run;if(party&&run)return modal('Sock party','Choose any free ride. Take the car or the sword and smash cones, pins, towers, dryers and even the bots. Drive through blue gates, bounce on trampolines or fly through gold hoops. Hold Space to rise or X to descend. Release to hover. The sword pops balloons too. Drive or walk through the purple portal to go back into the course. With the car or carpet, press Get in! so your friends can ride along. Walk out of the meadow to explore the neighborhood: buy a house, get a job, adopt a pet. Press 🎂 to grow up and 🗺️ to travel. Tap the purple button, or press F, to do things. Press T to talk to people. Drag with your mouse or finger to look around, scroll or pinch to zoom, and press V or 👀 to see through your own eyes. Press M or 🔊 to turn the crying sound on or off. Tap 👫 to play with a friend, and tap your picture in the corner to switch players. As a baby or kid, press G to be picked up, C to cry. Press Enter to type what you want to say. Open Prizes for a crown, a gift or a new run.','Got it',resume,false);modal('3D sock obby','Move with WASD, arrows or the screen buttons. Jump with Space or JUMP. Drag to look around, scroll to zoom. Land on the floating platforms and reach the open drawer. Walk up ramps. Line up with the yellow ladder and hold forward to climb. Cross bridges and jump over gaps, red lasers and spinners. Walk off an edge and you fall. Spinners knock you off. Orange tiles wobble and blue arrows boost jumps. Shield absorbs one hit or fall. Invisibility blocks hazards and suction for 5 seconds. Green checkpoints save every 5 of the 500 platforms. Race the bots to the end, chat with them using 💬, or turn them off on the home screen. Finish once and you can come back with the car or carpet. The car smashes traps and drives up walls. At the giant dryer, stand on all 3 switches, then jump into the drawer!','Got it',()=>{if(playing)resume()},false)}
 function say(t,n=2){$('tip').textContent=t;notice=n}
+// pay 100 coins to jump ahead to the next checkpoint
+function skipCheckpoint(){if(!run||party||apart>0)return;if(checkpoint>=LAST)return;if(record<100)return say('You need 100 🪙 to skip. You have '+record,2);let next=Math.min(LAST,checkpoint-checkpoint%5+5);coins(-100);saved=checkpoint=next;persist();spawn();say('⏭ Skipped to checkpoint '+next+'!',2)}
 function buy(k){if(!run)return
 if(k==='shield'&&shield||k==='ghost'&&ghost>0)return
 let cost=k==='shield'?5:8;if(record<cost)return say('Need '+(cost-record)+' more coins')
 coins(-cost);if(cost===5)shield=true;else ghost=5}
-$('shield').onclick=()=>buy('shield');$('ghost').onclick=()=>buy('ghost')
+$('shield').onclick=()=>buy('shield');$('skipcp').onclick=skipCheckpoint;$('ghost').onclick=()=>buy('ghost')
 function press(k){if(!run)return;if(arr)return arrangeKey(k);if(k==='f'){doIt();return}if(k==='t'){talkTo();return}if(k==='g'){life.started&&life.age>=20?toggleHold():toggleCarry();return}if(k==='c'){cryNow();return}if((party||lap)&&gear==='carpet'&&(k===' '||k==='x')){held.add(k);return}if(party&&(k==='q'||k==='e'))return;if(k===' '&&party&&gear==='sword')swing();else if(k===' ')buffer=.18;else if(k==='q'||k==='e')buy(k==='q'?'shield':'ghost');else held.add(k)}
 const key=e=>({ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}[e.key]||e.key.toLowerCase())
 onkeydown=e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;if(e.key==='Enter'&&run&&!act&&$('phrases').hidden&&e.target.tagName!=='BUTTON'){e.preventDefault();$('talk').click();$('phrases').querySelector('input')?.focus();return}if(run&&['w','a','s','d',' ','q','e','x','f','t','g','c'].includes(key(e))){e.preventDefault();if(!e.repeat)press(key(e))}}
@@ -81,8 +83,8 @@ buffer-=dt
 let [dx,dz]=climb?rawDir():walkDir(),m=(gear==='car'?11.5:speed)*dt/Math.max(1,Math.hypot(dx,dz))
 if(climb){
 pos.y=Math.max(climb.low,Math.min(climb.h,pos.y-dz*dt*(gear==='car'?11:4.6)));vy=buffer=0;shadow.visible=false
-if(pos.y>=climb.h){pos.z=climb.z+1.66;step=floor=climb.i;climb=null;notice=0}
-else if(pos.y===climb.low&&dz>0){pos.z+=.27;climb=null;floor=step}
+if(pos.y>=climb.h){pos.z=climb.z+1.66;step=floor=climb.i;groundY=climb.h;climb=null;notice=0}
+else if(pos.y===climb.low&&dz>0){pos.z+=.27;groundY=climb.low;climb=null;floor=-1}
 return}
 let belt=rows[floor]
 if(belt?.belt&&pos.z>=belt.z-2.2&&!boots&&!freeze&&gear!=='car')pos.z+=dt*(10.8+Math.min(2,floor*.02))
@@ -122,7 +124,7 @@ if(r.bar&&Math.abs(z*Math.cos(r.bar.rotation.y)+x*Math.sin(r.bar.rotation.y))<.3
 if(r.dryer&&gear==='car'&&Math.abs(z)<2&&Math.abs(x-r.dryer.position.x)<1.8)ram(r,'dryer')
 if(r.dryer&&!ghost&&Math.abs(z)<.87&&Math.abs(x-r.dryer.position.x)<1.02&&pos.y<r.h+1.46&&pos.y>=r.h-.3){hit(false);return}
 }
-if(pos.y<groundY-3.6){if(swept){talkAbout('youfell');spawn()}else hit(true)}
+if(pos.y<groundY-3.6&&!ground(pos.x,pos.z,-1e9,pos.y+.05)){if(swept){talkAbout('youfell');spawn()}else hit(true)}
 }
 function frame(now){if(!run)return;let dt=Math.min(.06,(now-last)/1000),whole=dt;last=now;while(dt>0&&run){let t=Math.min(dt,.01);update(t);dt-=t}
 if(!party){drawNear(hero.position.z);tintSky(hero.position.z)}botTick(whole)
@@ -134,7 +136,7 @@ pose(hero,climb?clock:strideTime(whole,!!(dx||dz)),!!(dx||dz),!!climb,climb?0:dx
 if(party)partyCamera(pos);looseTick(whole);if(!party&&shake)cam.position.x+=shake*.25*Math.sin(clock*70);rideFrame(whole);lifeFrame(whole);folkFrame(whole);if(hero.userData.faded!==!!ghost){hero.userData.faded=!!ghost;hero.userData.rig.body.traverse(a=>{if(a.material){a.material.transparent=!!ghost||a.isSprite===true||a.userData.decal===true;a.userData.solid??=a.material.opacity;a.material.opacity=a.userData.solid*(ghost?.43:1);a.material.needsUpdate=true}})}
 $('shopRow').hidden=party||!atShop()
 $('time').textContent=party?(!inMeadow(hero.position)?(inFash()?innerWidth<620?'👗':'👗 Style City':inLand()?innerWidth<620?'🧦':'🧦 Lost Socks':innerWidth<620?'🏘️':'🏘️ Neighborhood'):gear==='carpet'?hero.position.y.toFixed(1)+' m • '+ringScore+'/10':gear==='car'?'Gate '+gateScore+'/8 • 💥 '+smashed:'🎈 '+popped+'/12'+(gear==='sword'?' • 💥 '+smashed:'')):step>=LAST?(off?'Drawer →':'Boss '+pads.filter(p=>p.on).length+'/3'):step+' / '+LAST
-$('shield').textContent=shield?'Shield ✓':'Shield · 5 🪙';$('ghost').textContent=ghost?'Invisible '+ghost.toFixed(1)+'s':'Invisible · 8 🪙'
+$('skipcp').hidden=checkpoint>=LAST;$('shield').textContent=shield?'Shield ✓':'Shield · 5 🪙';$('ghost').textContent=ghost?'Invisible '+ghost.toFixed(1)+'s':'Invisible · 8 🪙'
 drawView();if(run)raf=requestAnimationFrame(frame)}
 let climb=null,boss,pads=[],gusts=[],off=false,arenaTime=0,saved=0,grabbed=new Set()
 try{let v=JSON.parse(localStorage.obbySave);if(v){saved=v.n||v.saved<100?v.saved:100;if(v.n&&v.n!==LAST&&v.saved>=v.n+1)saved=LAST+1;else if(v.n&&v.n!==LAST&&v.saved>LAST)saved=LAST;grabbed=new Set(v.grabbed);done=!!v.done||v.saved===LAST+1||!v.n&&v.saved>100}}catch{}
