@@ -28,9 +28,10 @@ function hear(m){if(!m||typeof m!=='object')return
 if(m.t==='knock'){netSend(myCard());return}
 if(m.t==='full'){say('😕 That room already has two players',3);netLeave(false);return}
 if(m.t==='bye'){if(NET.friend)toast('👋 '+NET.friend.name+' left the game');dropFriend();lobbyDraw();return}
-if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());toast(NET.friend.pic+' '+NET.friend.name+' joined your game!');say('👫 Tap 👫 to go to '+NET.friend.name,3);chatLine('👫',NET.friend.name+' is here!','#ffd84a');}netButton();lobbyDraw();return}
+if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());toast(NET.friend.pic+' '+NET.friend.name+' joined your game!');towerSend(true);say('👫 Tap 👫 to go to '+NET.friend.name,3);chatLine('👫',NET.friend.name+' is here!','#ffd84a');}netButton();lobbyDraw();return}
 if(!NET.friend)return
 if(m.t==='at'){NET.friend.at=m;return}
+if(m.t==='tower'||m.t==='bonk')return towerHear(m)
 if(m.t==='go'&&m.what==='tolife')return friendToLife()
 if(m.t==='go'&&!NET.host)return startTogether(m.what)
 if(m.t==='say'&&typeof m.text==='string'){let text=m.text.slice(0,120);if(NET.friend.root){let b=NET.friend.voice={root:NET.friend.root,name:NET.friend.name,tint:'#ffd84a'};speak(b,text);b.bubble.position.y=2.6*NET.friend.size+.4+b.bubble.scale.y/2;setTimeout(()=>b.bubble&&hush(b),3200)}else chatLine(NET.friend.name,text,'#ffd84a');return}

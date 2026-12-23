@@ -212,3 +212,9 @@ dialog p{margin:10px 0 18px;font-weight:500}
 #lobby p{color:#6a6480;font-weight:700}#lobby .lwait{font-size:18px;color:#5b3fd6;animation:lpulse 1.4s infinite}@keyframes lpulse{50%{opacity:.5}}
 #countdown{position:fixed;inset:0;z-index:31;display:grid;place-items:center;font-size:min(34vw,220px);font-weight:900;color:#fff;-webkit-text-stroke:6px #24233c;pointer-events:none}#countdown[hidden]{display:none}#countdown.pop{animation:cpop .85s ease-out}@keyframes cpop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.9}}
 #toparty.locked{background:#ece8f7;color:#7a7394}
+#tcash{position:fixed;top:116px;left:50%;transform:translateX(-50%);background:#15803d;color:#fff;border-radius:18px;padding:6px 16px;font:800 18px system-ui;display:flex;gap:10px;align-items:baseline;z-index:5;box-shadow:0 3px 0 #0b5d2b;pointer-events:none}
+#tcash span{font-size:13px;opacity:.9}#tcash[hidden],#ttools[hidden]{display:none}
+#ttools{position:fixed;right:14px;bottom:120px;display:flex;flex-direction:column;gap:6px;z-index:5}
+#ttools button{width:48px;height:48px;border-radius:14px;border:0;background:#fff;font-size:24px;box-shadow:0 3px 0 #0002}
+#ttools button.on{background:#fde047;outline:3px solid #ca8a04}
+#ttools button.use{background:#ef4444;color:#fff;font:900 14px system-ui;height:56px}
