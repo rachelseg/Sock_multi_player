@@ -10,7 +10,11 @@ $('help').onclick=()=>{let playing=run;if(party&&run)return modal('Sock party','
 function say(t,n=2){$('tip').textContent=t;notice=n}
 // pay 100 coins to jump ahead to the next checkpoint
 // restart for free: back to your checkpoint, or the whole obby from stage 1
-function restartMenu(){if(party||apart>0||$('arena').hidden)return;menu('↺ Restart','It’s free! Your coins stay with you.',[['📍 Back to my last checkpoint'+(checkpoint?' ('+checkpoint+')':''),()=>{resume();spawn();say('📍 Back at checkpoint '+checkpoint,1.6)}],['🔄 Start the obby over from stage 1',()=>menu('🔄 Start over?','You go back to stage 1. Your checkpoints start over, but you keep your coins and clothes.',[['Yes, start over!',()=>{resume();saved=checkpoint=0;persist();spawn();say('🔄 Back to the start. Go go go!',2)}],['No, keep my place',()=>resume()]])]])}
+// the farthest checkpoint you ever reached; you can go back to any checkpoint up to it
+var best=0
+function goStage(n){n=Math.max(0,Math.min(best,n));n-=n%5;resume();saved=checkpoint=n;persist();spawn();say(n?'📍 Stage '+n+'. Go go go!':'🔄 Back to the start. Go go go!',2)}
+function stageMenu(){let marks=[0];for(let k=25;k<=best;k+=k<100?25:100)marks.push(k);if(best&&!marks.includes(best))marks.push(best);menu('🗺️ Pick a stage','You can go to any checkpoint you have reached, up to stage '+best+'. Type a number or tap one.',marks.map(n=>[n?'📍 Stage '+n+(n===best?' (farthest)':''):'🔄 Stage 1 (the start)',()=>goStage(n)]));let form=typeForm(t=>{let n=parseInt(t,10);if(!Number.isFinite(n))return say('Type a stage number',1.5);if(n>best)return say('You have only reached stage '+best+' so far',2);d.close();goStage(n)},'Stage number, like 120');form.id='talkform';let inp=form.querySelector('input');if(inp){inp.inputMode='numeric'}form.querySelector('button').textContent='Go!';$('items').before(form)}
+function restartMenu(){if(party||apart>0||$('arena').hidden)return;menu('↺ Restart','It’s free! Your coins stay with you.',[['📍 Back to my last checkpoint'+(checkpoint?' ('+checkpoint+')':''),()=>{resume();spawn();say('📍 Back at checkpoint '+checkpoint,1.6)}],['🗺️ Pick any stage I have reached',stageMenu],['🔄 Start the obby over from stage 1',()=>menu('🔄 Start over?','You go back to stage 1. You keep your coins and clothes, and you can still jump back to any stage you have reached.',[['Yes, start over!',()=>{resume();saved=checkpoint=0;persist();spawn();say('🔄 Back to the start. Go go go!',2)}],['No, keep my place',()=>resume()]])]])}
 function skipCheckpoint(){if(!run||party||apart>0)return;if(checkpoint>=LAST)return;if(record<100)return say('You need 100 🪙 to skip. You have '+record,2);let next=Math.min(LAST,checkpoint-checkpoint%5+5);coins(-100);saved=checkpoint=next;persist();spawn();say('⏭ Skipped to checkpoint '+next+'!',2)}
 function buy(k){if(!run)return
 if(k==='shield'&&shield||k==='ghost'&&ghost>0)return
@@ -141,8 +145,8 @@ $('time').textContent=party?(!inMeadow(hero.position)?(inFash()?innerWidth<620?'
 $('skipcp').hidden=checkpoint>=LAST;$('shield').textContent=shield?'Shield ✓':'Shield · 5 🪙';$('ghost').textContent=ghost?'Invisible '+ghost.toFixed(1)+'s':'Invisible · 8 🪙'
 drawView();if(run)raf=requestAnimationFrame(frame)}
 let climb=null,boss,pads=[],gusts=[],off=false,arenaTime=0,saved=0,grabbed=new Set()
-try{let v=JSON.parse(localStorage.obbySave);if(v){saved=v.n||v.saved<100?v.saved:100;if(v.n&&v.n!==LAST&&v.saved>=v.n+1)saved=LAST+1;else if(v.n&&v.n!==LAST&&v.saved>LAST)saved=LAST;grabbed=new Set(v.grabbed);done=!!v.done||v.saved===LAST+1||!v.n&&v.saved>100}}catch{}
-function persist(){try{localStorage.obbySave=JSON.stringify({saved,grabbed:[...grabbed],n:LAST,done})}catch{}$('start').textContent=saved===LAST+1?'Enter party ▶':saved?'Resume at '+saved+' ▶':'Play 3D obby ▶';$('skip').hidden=!done;$('skip').textContent=saved===LAST+1?'↺ Course':'🎉 Party'}
+try{let v=JSON.parse(localStorage.obbySave);if(v){saved=v.n||v.saved<100?v.saved:100;if(v.n&&v.n!==LAST&&v.saved>=v.n+1)saved=LAST+1;else if(v.n&&v.n!==LAST&&v.saved>LAST)saved=LAST;grabbed=new Set(v.grabbed);done=!!v.done||v.saved===LAST+1||!v.n&&v.saved>100;best=v.n===LAST?Math.max(v.best||0,saved<=LAST?saved:0):Math.min(v.saved||0,v.n||0,LAST);best-=best%5}}catch{}
+function persist(){try{if(saved<=LAST)best=Math.max(best,saved);localStorage.obbySave=JSON.stringify({saved,grabbed:[...grabbed],n:LAST,done,best})}catch{}$('start').textContent=saved===LAST+1?'Enter party ▶':saved?'Resume at '+saved+' ▶':'Play 3D obby ▶';$('skip').hidden=!done;$('skip').textContent=saved===LAST+1?'↺ Course':'🎉 Party'}
 persist()
 function makeBoss(r){
 let p=r.p
