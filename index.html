@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- RECONSTRUCTED: the original page was not among the recovered files.
+     Every id and class here is one that runner.js / obby.js look up. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sock Rescue</title>
+<meta name="claude:search" content="Sock Rescue: a 3D obstacle course (obby) game. Design socks, dress a blocky avatar, shop for outfits with coins, then race bots across 2,000 platforms, beat a giant dryer and reach the party field. Bright sky-blue world with candy-colored platforms.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <div id="showbar" hidden><div><b id="showtheme"></b><small id="showhint"></small></div><span id="showtime"></span><button id="showmore">+1 min</button><button id="showready">I’m ready! ✓</button></div>
+  <header>
+    <h1>Sock Rescue</h1>
+    <span class="purse"><b data-coins>0</b> 🪙</span>
+  </header>
+  <section class="stage">
+    <canvas id="model" aria-label="Avatar preview. Drag to turn."></canvas>
+    <div id="pair" hidden></div>
+    <div class="stagebar">
+      <button id="turn">↻ Turn</button>
+      <button id="dice">🎲 Random</button>
+      <button id="bots">🏁 Bots: on</button>
+    </div>
+  </section>
+  <section class="panel">
+    <nav>
+      <button id="socks" aria-pressed="true">Socks</button>
+      <button id="person" aria-pressed="false">Avatar</button>
+      <button id="fashion" aria-pressed="false">Shop</button>
+    </nav>
+    <div class="tools">
+      <div id="socktools"></div>
+      <div id="wardrobe" hidden></div>
+      <div id="boutique" hidden>
+        <div class="find">
+          <input id="search" type="search" placeholder="Search" aria-label="Search styles">
+          <select id="category" aria-label="Category"><option>All</option><option>Owned</option><option>Head</option><option>Face</option><option>Back</option><option>Clothing</option><option>Bottoms</option><option>Shoes</option><option>Neck</option><option>Extras</option></select>
+        </div>
+        <p id="results"></p>
+        <div id="rack"></div>
+        <div class="fit">
+          <div class="fithead"><h3 id="tryName"></h3><button id="buyLook"></button></div>
+          <div id="dye"></div>
+          <div id="accents"></div>
+          <p id="tryHint"></p>
+        </div>
+      </div>
+    </div>
+    <div class="go">
+      <input id="names" maxlength="18" placeholder="My socks" aria-label="Sock team name">
+      <button id="skip" hidden></button>
+      <button id="start">Play 3D obby ▶</button>
+    </div>
+  </section>
+</main>
+
+<main id="arena" hidden>
+  <canvas id="board"></canvas>
+  <div class="hud">
+    <span id="team" class="chip"></span>
+    <span id="place" class="chip" hidden></span>
+    <span id="time" class="chip"></span>
+    <span class="chip"><b data-coins>0</b> 🪙</span>
+    <button id="talk" aria-label="Talk to the bots">💬</button>
+    <button id="help" aria-label="Help">?</button>
+    <button id="pause" aria-label="Pause">Ⅱ</button>
+  </div>
+  <div id="race" aria-hidden="true" hidden></div>
+  <div id="views"><button id="recam" hidden aria-label="Reset view">↺ <span>Reset view</span></button><button id="eyes" aria-label="See through your own eyes" title="See through your own eyes (V)" aria-pressed="false">👀</button><button id="sound">🔊</button></div>
+  <div id="tip" role="status"></div>
+  <button id="do" hidden></button>
+  <button id="talkto" hidden></button>
+  <button id="carry" hidden></button>
+  <button id="carry2" hidden></button>
+  <button id="roll" hidden></button>
+  <button id="rollout" hidden>👇 Out of the stroller</button>
+  <div id="needs" hidden></div>
+  <div id="invite" hidden><p id="invitetext"></p><button id="yes">Yes!</button><button id="no">Not now</button></div>
+  <button id="phone" hidden aria-label="Phone">📞</button>
+  <div id="vote" hidden><b id="votewho"></b><small id="votetheme"></small><div id="votestars"><button data-n="1" aria-label="1 star">★</button><button data-n="2" aria-label="2 stars">★</button><button data-n="3" aria-label="3 stars">★</button><button data-n="4" aria-label="4 stars">★</button><button data-n="5" aria-label="5 stars">★</button></div></div>
+  <div id="arrange" hidden><b id="arrname"></b><div><button id="arrturn">↻ Turn</button><button id="arrreset">↺ Reset</button><button id="arrdone">✓ Done</button></div></div>
+  <button id="skipact" hidden>Skip ⏭</button>
+  <div id="fade"></div>
+  <div id="blinker" aria-hidden="true"></div>
+  <div id="phrases" hidden></div>
+  <div id="chat" aria-live="polite"></div>
+  <div class="bar">
+    <div id="shopRow" hidden><button id="shop">★ Shop</button></div>
+    <button id="toparty" hidden>🎉 Skip to party</button><div class="controls"><button id="shield"></button><button id="ghost"></button></div>
+    <div id="loot" hidden>
+      <button id="life">🎂 Life</button><button id="map">🗺️ Map</button><button id="ride" hidden>🙋 Get in!</button><button id="walk">Walk</button><button id="car">Car</button><button id="carpet">Carpet</button><button id="sword">Sword</button><button id="prize">Prizes</button>
+    </div>
+  </div>
+  <div class="pad">
+    <button data-k="w" aria-label="Forward">↑</button>
+    <button data-k="a" aria-label="Left">←</button>
+    <button data-k="s" aria-label="Back">↓</button>
+    <button data-k="d" aria-label="Right">→</button>
+  </div>
+  <div class="act">
+    <button id="down" data-k="x" hidden>DOWN</button>
+    <button id="jump" data-k=" ">JUMP</button>
+  </div>
+</main>
+
+<dialog id="popup">
+  <h2 id="title"></h2>
+  <p id="msg"></p>
+  <div id="items" hidden></div>
+  <div class="answers"><button id="ok"></button><button id="edit">Change look</button></div>
+</dialog>
+
+<script src="accounts.js"></script>
+<script src="three.js"></script>
+<script src="main.js"></script>
+<script src="runner.js"></script>
+<script src="accessories.js"></script>
+<script src="clothes.js"></script>
+<script src="boutique.js"></script>
+<script src="pictures.js"></script>
+<script src="course.js"></script>
+<script src="bots.js"></script>
+<script src="crash.js"></script>
+<script src="rides.js"></script>
+<script src="chat.js"></script>
+<script src="town.js"></script>
+<script src="life.js"></script>
+<script src="people.js"></script>
+<script src="townsfolk.js"></script>
+<script src="voices.js"></script>
+<script src="care.js"></script>
+<script src="outings.js"></script>
+<script src="scenes.js"></script>
+<script src="homelife.js"></script>
+<script src="friends.js"></script>
+<script src="worry.js"></script>
+<script src="interact.js"></script>
+<script src="typing.js"></script>
+<script src="kids.js"></script>
+<script src="carrier.js"></script>
+<script src="stroller.js"></script>
+<script src="nursery.js"></script>
+<script src="carseat.js"></script>
+<script src="arrange.js"></script>
+<script src="sitter.js"></script>
+<script src="farewell.js"></script>
+<script src="siblings.js"></script>
+<script src="land.js"></script>
+<script src="fashion.js"></script>
+<script src="listen.js"></script>
+<script src="swim.js"></script>
+<script src="body.js"></script>
+<script src="obby.js"></script>
+<script src="look.js"></script>
+<script src="fallapart.js"></script>
+<script src="sound.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+</body>
+</html>
