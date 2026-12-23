@@ -201,3 +201,13 @@ dialog p{margin:10px 0 18px;font-weight:500}
 .netbtn{width:auto!important;min-width:42px;padding:0 10px!important;border-radius:21px!important;font-size:18px}.netbtn.on{background:#ffd84a!important}
 #items .booksock{cursor:default}
 #toasts{position:fixed;left:12px;top:64px;z-index:20;display:flex;flex-direction:column;gap:6px;pointer-events:none}.toast{background:#fff;color:#24233c;font-weight:800;font-size:16px;padding:10px 16px;border-radius:18px;box-shadow:0 6px 20px #0003;border-left:6px solid #ffd84a;animation:toastIn .35s ease-out;transition:opacity .5s,transform .5s}.toast.out{opacity:0;transform:translateX(-30px)}@keyframes toastIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+
+#lobby{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#2a204088;padding:16px}#lobby[hidden]{display:none}
+#lobby>*{width:min(420px,92vw);box-sizing:border-box}#lobby{grid-auto-rows:min-content;align-content:center;gap:8px}
+#lobby h2{background:#fff;margin:0;padding:18px 20px 6px;border-radius:26px 26px 0 0;font-size:24px}
+#lobby .lcode,#lobby .lplayers,#lobby p,#lobby button{background:#fff;margin:-8px 0 0;padding:8px 20px}
+#lobby .lcode small{display:block;color:#6a6480;font-weight:700}#lobby .lcode b{font-size:34px;letter-spacing:3px;color:#5b3fd6}
+#lobby .lp{display:flex;align-items:center;gap:10px;background:#f1edff;border-radius:16px;padding:8px 12px;margin:6px 0}#lobby .lp span{font-size:28px}#lobby .lp b{font-size:18px}#lobby .lp small{margin-left:auto;color:#6a6480;font-weight:700}
+#lobby button{border-radius:0;font-size:18px;font-weight:800;padding:12px 20px}#lobby .lgo{background:#ff4f8b;color:#fff}#lobby .lgo:disabled{background:#e5e0f3;color:#9b94b5}#lobby .lalt{background:#ffe9a8}#lobby .lleave{border-radius:0 0 26px 26px;background:#fff;color:#6a6480}
+#lobby p{color:#6a6480;font-weight:700}#lobby .lwait{font-size:18px;color:#5b3fd6;animation:lpulse 1.4s infinite}@keyframes lpulse{50%{opacity:.5}}
+#countdown{position:fixed;inset:0;z-index:31;display:grid;place-items:center;font-size:min(34vw,220px);font-weight:900;color:#fff;-webkit-text-stroke:6px #24233c;pointer-events:none}#countdown[hidden]{display:none}#countdown.pop{animation:cpop .85s ease-out}@keyframes cpop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:.9}}
