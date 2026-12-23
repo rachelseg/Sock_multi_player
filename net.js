@@ -47,6 +47,7 @@ const worldNow=()=>party?'p':$('arena').hidden?'':'o'
 let friendClock=0
 function friendFrame(){if(!NET.on)return;courseCheck();let t=performance.now();netTell(t);let f=NET.friend;if(!f?.root)return;let a=f.at;if(!a||a.w!==worldNow()&&!(a.w&&act&&party&&a.w==='p')){f.root.visible=false;return}
 if(a.age!=null&&Math.min(20,a.age)!==Math.min(20,f.lastAge??a.age)){f.lastAge=a.age;buildFriend();if(!f.root)return}f.lastAge=a.age
+if(f.root.parent!==scene){f.key=null;f.root=null;buildFriend();if(!f.root)return}
 let r=f.root,dt=Math.min(.1,(t-(f.t||t))/1000);f.t=t;friendClock+=dt;let to=new T.Vector3(a.x,a.y,a.z);if(r.position.distanceTo(to)>12)r.position.copy(to);else r.position.lerp(to,Math.min(1,dt*12));r.visible=r.position.distanceTo(hero.position)<400
 pose(r,friendClock,!!a.mv,false,a.dir||0,!!a.air)}
 function netTell(t){if(!NET.friend&&!NET.ch)return;if(t-NET.sent<80)return;NET.sent=t;let p=hero.position,rig=hero.userData.rig,mv=Math.hypot(p.x-(NET.px??p.x),p.z-(NET.pz??p.z))>.02;NET.px=p.x;NET.pz=p.z
