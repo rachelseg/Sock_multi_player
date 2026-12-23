@@ -16,7 +16,7 @@ function joinMenu(){menu('🔑 Join a room','Type the code your friend sees, lik
 const local=()=>/[?&]local/.test(location.search)||!window.peerjs
 function netHost(){let c=Array.from({length:4},()=>codeLetters[Math.floor(Math.random()*codeLetters.length)]).join('');NET.host=true;netOpen(c);menu('🏠 Your room is ready!','Tell your friend this code:\n\nSOCK-'+c+'\n\nThey open Sock Rescue, tap 👫 and choose “Join my friend’s room”.',[['👍 Got it',()=>resume()]])}
 function netJoin(c){NET.host=false;netOpen(c);say('🔑 Looking for room SOCK-'+c+'…',4)}
-function netOpen(c){netLeave(false);NET.on=true;NET.code='SOCK-'+c;NET.seed=[...c].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7);NET.friend=null;netButton()
+function netOpen(c){netLeave(false);NET.on=true;NET.code='SOCK-'+c;NET.seed=[...c].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7);NET.friend=null;NET.arrived=false;netButton()
 if(local()){NET.ch=new BroadcastChannel('sock-'+c);NET.ch.onmessage=e=>{if(e.data.from!==NET.me)hear(e.data)};if(!NET.host)netSend({t:'knock'});return}
 let P=peerjs.Peer;if(NET.host){NET.peer=new P(peerIdOf(c));NET.peer.on('connection',conn=>{if(NET.conn?.open){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),500)});return}wire(conn)})}
 else{NET.peer=new P();NET.peer.on('open',()=>wire(NET.peer.connect(peerIdOf(c),{reliable:true})))}
@@ -28,9 +28,9 @@ function hear(m){if(!m||typeof m!=='object')return
 if(m.t==='knock'){netSend(myCard());return}
 if(m.t==='full'){say('😕 That room already has two players',3);netLeave(false);return}
 if(m.t==='bye'){if(NET.friend)toast('👋 '+NET.friend.name+' left the game');dropFriend();return}
-if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());toast(NET.friend.pic+' '+NET.friend.name+' joined your game!');say('👫 Tap 👫 to go to '+NET.friend.name,3);chatLine('👫',NET.friend.name+' is here!','#ffd84a');if(!NET.host&&!NET.role)setTimeout(chooseRole,600);if(!party&&run)sameCourse()}netButton();return}
+if(m.t==='hi'){let first=!NET.friend;NET.friend={...NET.friend,...cleanCard(m)};buildFriend();if(first){netSend(myCard());toast(NET.friend.pic+' '+NET.friend.name+' joined your game!');say('👫 Tap 👫 to go to '+NET.friend.name,3);chatLine('👫',NET.friend.name+' is here!','#ffd84a');if(!NET.host&&!NET.role)setTimeout(chooseRole,600)}netButton();return}
 if(!NET.friend)return
-if(m.t==='at'){let f=NET.friend;f.at=m;return}
+if(m.t==='at'){let f=NET.friend;f.at=m;if(!NET.host&&!NET.arrived&&m.w==='o'){NET.arrived=true;setTimeout(()=>{if(!act&&!d.open)goToFriend();else NET.arrived=false},500)}return}
 if(m.t==='say'&&typeof m.text==='string'){let text=m.text.slice(0,120);if(NET.friend.root){let b=NET.friend.voice={root:NET.friend.root,name:NET.friend.name,tint:'#ffd84a'};speak(b,text);b.bubble.position.y=2.6*NET.friend.size+.4+b.bubble.scale.y/2;setTimeout(()=>b.bubble&&hush(b),3200)}else chatLine(NET.friend.name,text,'#ffd84a');return}
 if(m.t==='age'&&NET.role&&life.started&&Number.isFinite(m.age)){NET.quiet=true;try{setAge(Math.max(0,m.age-(m.offset||0)+NET.offset),false)}finally{NET.quiet=false}return}
 if(m.t==='show')return showInvite(m)
@@ -44,9 +44,9 @@ function buildFriend(){let f=NET.friend,age=f.at?.age??f.life?.age,key=JSON.stri
 let mine=[look,outfit,trial,color,pattern,face],l0=lite;try{lite=true;look=f.look;outfit=f.outfit;trial=null;color=f.color;pattern=f.pattern;face=f.face;let root=group(0,0,0,scene);buildPerson(root);f.root=root;f.size=age==null?1:sizeAt(age);if(age!=null&&age<20)root.userData.rig.head.scale.multiplyScalar(headAt(age));root.userData.rig.body.scale.setScalar(f.size);sign(f.pic+' '+f.name,2.45*f.size+.42,root);f.tag=root.children.at(-1);root.visible=false}finally{lite=l0;[look,outfit,trial,color,pattern,face]=mine}}
 const worldNow=()=>party?'p':$('arena').hidden?'':'o'
 let friendClock=0
-function friendFrame(){if(!NET.on)return;let t=performance.now();netTell(t);let f=NET.friend;if(!f?.root)return;let a=f.at;if(!a||a.w!==worldNow()&&!(a.w&&act&&party&&a.w==='p')){f.root.visible=false;return}
+function friendFrame(){if(!NET.on)return;courseCheck();let t=performance.now();netTell(t);let f=NET.friend;if(!f?.root)return;let a=f.at;if(!a||a.w!==worldNow()&&!(a.w&&act&&party&&a.w==='p')){f.root.visible=false;return}
 if(a.age!=null&&Math.min(20,a.age)!==Math.min(20,f.lastAge??a.age)){f.lastAge=a.age;buildFriend();if(!f.root)return}f.lastAge=a.age
-let r=f.root,dt=Math.min(.1,(t-(f.t||t))/1000);f.t=t;friendClock+=dt;let to=new T.Vector3(a.x,a.y,a.z);if(r.position.distanceTo(to)>12)r.position.copy(to);else r.position.lerp(to,Math.min(1,dt*12));r.visible=r.position.distanceTo(hero.position)<140
+let r=f.root,dt=Math.min(.1,(t-(f.t||t))/1000);f.t=t;friendClock+=dt;let to=new T.Vector3(a.x,a.y,a.z);if(r.position.distanceTo(to)>12)r.position.copy(to);else r.position.lerp(to,Math.min(1,dt*12));r.visible=r.position.distanceTo(hero.position)<400
 pose(r,friendClock,!!a.mv,false,a.dir||0,!!a.air)}
 function netTell(t){if(!NET.friend&&!NET.ch)return;if(t-NET.sent<80)return;NET.sent=t;let p=hero.position,rig=hero.userData.rig,mv=Math.hypot(p.x-(NET.px??p.x),p.z-(NET.pz??p.z))>.02;NET.px=p.x;NET.pz=p.z
 let air=party?p.y>(typeof landFloor==='function'?landFloor(p):0)+.08&&!inRide():floor<0
@@ -60,8 +60,10 @@ sayWords=function(text){sayWords1(text);if(NET.on)netSend({t:'say',text:amBaby()
 // ---- the obby is the same for both of you ----
 function seeded(s){return ()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const makeCourse0=makeCourse
-makeCourse=function(){if(!NET.seed)return makeCourse0();let r=Math.random;Math.random=seeded(NET.seed);try{return makeCourse0()}finally{Math.random=r}}
-function sameCourse(){for(let i of [...drawn]){let r=rows[i];if(r?.p){scene.remove(r.p);clearModel(r.p)}drawn.delete(i)}rows=makeCourse();spawn();startBots?.();say('🧦 You and '+NET.friend.name+' have the same obby now!',3)}
+makeCourse=function(){if(!NET.seed){let l=makeCourse0();l.seed=null;return l}let r=Math.random;Math.random=seeded(NET.seed);try{let l=makeCourse0();l.seed=NET.seed;return l}finally{Math.random=r}}
+function sameCourse(){for(let i of [...drawn]){let r=rows[i];if(r?.p){scene.remove(r.p);clearModel(r.p)}drawn.delete(i)}rows=makeCourse();spawn();startBots?.();say('🧦 You and '+(NET.friend?.name||'your friend')+' have the same obby now!',3)}
+// whenever you are in the obby during a room, make sure it is the shared one
+function courseCheck(){if(!NET.seed||party||$('arena').hidden||!run||act)return;if(rows.seed!==NET.seed)sameCourse()}
 // ---- going to your friend ----
 function goToFriend(){let f=NET.friend,a=f?.at;if(!a||!a.w)return say(f.name+' is still getting ready',2.5);if(act)return
 if(a.w==='o'&&party){say('🧦 '+f.name+' is in the obby! Off you go…',2.5);let i=Math.max(0,Math.min(LAST,Math.round(-a.z/GAP)));saved=i-i%5;persist();game();return}
