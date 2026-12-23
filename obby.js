@@ -356,4 +356,3 @@ $('bots').onclick=()=>{botsOn=!botsOn;try{localStorage.sockBots=botsOn?'on':'off
 function botLabel(){$('bots').textContent='🏁 Bots: '+(botsOn?'on':'off');$('bots').setAttribute('aria-pressed',botsOn)}
 botLabel()
 setupTalk()
-d.addEventListener('close',()=>$('talkform')?.remove())
