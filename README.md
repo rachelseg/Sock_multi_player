@@ -40,7 +40,7 @@ Open `index.html` in a browser with WebGL, or serve the folder (`npx serve .`). 
 - `body.js`: how your body works in your life: deaf and signing, one leg with crutches or a wheelchair, or a wheelchair.
 - `accounts.js`: players on one device (top right). Each player has their own name, picture and saved game.
 - `bonus.js`: little hidden socks to collect, vanishing stairs and the rainbow glass bridge in the obby.
-- `tower.js`: Billionaire Tower, a tycoon behind a portal. Ten plates to claim, droppers, belt, Sock Bank, green buy pads on every floor, endless floors, turrets, gear, paint, leaderboard, daily spin and secret codes.
+- `tower.js`: Billionaire Tower, a tycoon behind a portal. Ten plates to claim; everything is inside your tower: droppers, belt, Sock Bank, dropper stations with cash chutes on every floor, green buy pads on every floor, stairs, endless floors, turrets, gear, paint, leaderboard, daily spin and secret codes.
 - `fallapart.js`: in the obby you fall apart into pieces when you lose.
 - `net.js`: playing with a friend with a room code. Uses `peerjs.min.js` (PeerJS, MIT license) to connect two games.
 - `sound.js`: the crying sound, made by code while somebody cries. It is the only sound in the game.

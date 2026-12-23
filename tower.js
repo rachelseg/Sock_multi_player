@@ -17,31 +17,36 @@ const DROPNAME=['Dropper','Dropper #2','Dropper #3','Gold Dropper','Pink Dropper
 const nice=n=>{if(n<100)return Math.round(n);let k=10**(Math.floor(Math.log10(n))-1);return Math.round(n/k)*k}
 const TL=[]
 function tlPush(k,n,loc){let i=TL.length,t={k,n,loc,i};if(k==='fx'){t.floor=n;t.n=loc;t.loc=n}
-t.name=k==='drop'?DROPNAME[n]:k==='wash'?WASHNAME[n]:k==='turret'?'Bunny turret '+(n+1):k==='mega'?'Mega Washer ×2 #'+n:k==='floor'?(n===0?'Lobby walls':FT[typeOf(n)][0]+' floor'+(n===1?' + elevator':'')):k==='fx'?FURN[typeOf(t.floor)][t.n]:{roof:'Roof helipad',heli:'Helicopter',spire:'Sky spire',crown:'Billionaire Crown 👑'}[k]
-t.cost=i===0?0:k==='crown'?1e9:nice(15*1.673**i);t.inc=i===0?1:k==='wash'||k==='mega'?0:t.cost/40;TL.push(t)}
-function ensure(n){if(!TL.length)for(let a of [['drop',0,'g'],['drop',1,'g'],['floor',0,'g'],['fx',0,0],['drop',2,'g'],['fx',0,1],['turret',0,'g'],['floor',1,'top'],['fx',1,0],['wash',0,'g'],['fx',1,1],['drop',3,'g']])tlPush(...a)
-while(TL.length<n){let k=TL.filter(t=>t.k==='floor').length,g=TL.filter(t=>t.loc==='g'&&t.i>11).length;tlPush('floor',k,'top');tlPush('fx',k,0);if(g<GROUND.length)tlPush(...GROUND[g],'g');else tlPush('mega',g-GROUND.length+1,'g');tlPush('fx',k,1);if(k===6)for(let x of ['roof','heli','spire','crown'])tlPush(x,0,x==='roof'?'top':'roof')}}
+t.name=k==='drop'?DROPNAME[n]:k==='wash'?WASHNAME[n]:k==='turret'?'Bunny turret '+(n+1):k==='mega'?'Mega Washer ×2 #'+n:k==='fdrop'?FT[typeOf(n)][0]+' dropper':k==='floor'?(n===0?'Lobby sign & lights':FT[typeOf(n)][0]+' floor + stairs'):k==='fx'?FURN[typeOf(t.floor)][t.n]:{roof:'Roof helipad',heli:'Helicopter',spire:'Sky spire',crown:'Billionaire Crown 👑'}[k]
+t.cost=i===0?0:k==='crown'?1e9:nice(15*1.552**i);t.inc=i===0?1:k==='wash'||k==='mega'?0:t.cost/40;TL.push(t)}
+function ensure(n){if(!TL.length)for(let a of [['drop',0,'g'],['drop',1,'g'],['floor',0,'g'],['fx',0,0],['drop',2,'g'],['fx',0,1],['turret',0,'g'],['floor',1,'top'],['fx',1,0],['fdrop',1,1],['wash',0,'g'],['fx',1,1],['drop',3,'g']])tlPush(...a)
+while(TL.length<n){let k=TL.filter(t=>t.k==='floor').length,g=TL.filter(t=>t.loc==='g'&&t.i>12).length;tlPush('floor',k,'top');tlPush('fx',k,0);if(g<GROUND.length)tlPush(...GROUND[g],'g');else tlPush('mega',g-GROUND.length+1,'g');tlPush('fdrop',k,k);tlPush('fx',k,1);if(k===6)for(let x of ['roof','heli','spire','crown'])tlPush(x,0,x==='roof'?'top':'roof')}}
 ensure(60)
 const CROWN=TL.findIndex(t=>t.k==='crown')
 const TGEAR=[['hook','🪝','Grappling hook',3],['foam','🗡️','Foam sword',6],['bubble','🫧','Bubble blaster',10],['banana','🍌','Banana launcher',15],['glow','✨','Glow sword',20],['chicken','🐔','Rubber chicken',26]]
 const PALS=[['Classic','#f8fafc','#bfe8ff',null],['Gold rush','#facc15','#fff1b8','#b45309'],['Bubblegum','#f9a8d4','#ffd1ea','#db2777'],['Midnight','#1e293b','#93c5fd','#6366f1'],['Mint','#6ee7b7','#d1fae5','#059669'],['Lava','#ef4444','#fecaca','#7f1d1d'],['Ocean','#0ea5e9','#bae6fd','#1e3a8a'],['Rainbow','#ffffff','#e9d5ff','rainbow']]
 // ---- saving ----
-let TW={v:2,cash:0,bank:0,owned:[],gear:[],reb:0,tool:null,plot:null,pal:0,codes:[],spin:'',boost:0,earned:0}
-try{let s=JSON.parse(localStorage.sockTower||'{}');if(s.v!==2){s.owned=[];s.v=2}TW={...TW,...s}}catch{}
+let TW={v:3,cash:0,bank:0,owned:[],gear:[],reb:0,tool:null,plot:null,pal:0,codes:[],spin:'',boost:0,earned:0}
+try{let s=JSON.parse(localStorage.sockTower||'{}');if(s.v!==3){s.owned=[];s.v=3}TW={...TW,...s}}catch{}
 ensure(TW.owned.length+20)
 const twSave=()=>{try{localStorage.sockTower=JSON.stringify(TW)}catch{}}
 function fmt(n){n=Math.floor(n);let u=[[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']].find(([v])=>n>=v);return '$'+(u?(n/u[0]).toFixed(n/u[0]<10?2:1).replace(/\.?0+$/,'')+u[1]:n)}
 const twHas=i=>TW.owned.includes(i),twIdx=(k,n)=>TL.findIndex(t=>t.k===k&&t.n===n)
 const boostMult=()=>Date.now()<TW.boost?2:1,rebMult=()=>1+TW.reb,allMult=()=>rebMult()*boostMult()
 const physWash=o=>o.filter(i=>TL[i]?.k==='wash').length,megaWash=o=>o.filter(i=>TL[i]?.k==='mega').length
-const floorInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]&&TL[i].k!=='drop'?TL[i].inc:0),0)*allMult()
-const dropInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]?.k==='drop'?TL[i].inc:0),0)*2**(physWash(TW.owned)+megaWash(TW.owned))*allMult()
+const isDrop=t=>t?.k==='drop'||t?.k==='fdrop'
+const floorInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]&&!isDrop(TL[i])?TL[i].inc:0),0)*allMult()
+const dropInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]?.k==='drop'?TL[i].inc:0),0)*2**(physWash(TW.owned)+megaWash(TW.owned))*allMult()+TW.owned.reduce((s,i)=>s+(TL[i]?.k==='fdrop'?TL[i].inc:0),0)*2**megaWash(TW.owned)*allMult()
 const income=()=>floorInc()+dropInc()
 const topFloor=o=>Math.max(0,...o.map(i=>TL[i]?.k==='floor'?TL[i].n:0)),hasRoof=o=>o.includes(CROWN-3),roofY=o=>(topFloor(o)+1)*TFH+.4
 const levelY=(L,o)=>L==='g'?0:L==='roof'?roofY(o):L==='top'?(hasRoof(o)?roofY(o):topFloor(o)>0?topFloor(o)*TFH+.4:0):L>0?L*TFH+.4:0
 // ---- where things are on a plate ----
-const myPlot=()=>TW.plot!=null?PLOTS[TW.plot]:null,W=(pl,lx,lz)=>[pl.x+lx,pl.z+lz],TOW=-9,BELT=5
-const dropX=n=>-12+n*2.7,washX=n=>6.5+n*2,BANKX=13.2,TURRETS=[[-17,0],[17,-2],[-17,15],[17,15]]
+const myPlot=()=>TW.plot!=null?PLOTS[TW.plot]:null,W=(pl,lx,lz)=>[pl.x+lx,pl.z+lz],TOW=0,BELT=-7,HX=16,HZ=12,ELX=13,ELZ=8
+const dropX=n=>-12+n*2.7,washX=n=>6.5+n*2,BANKX=13.2,TURRETS=[[-14.5,-3],[-14.5,8],[4,-3.6],[-4,-3.6]]
+const SN=15,laneX=k=>k%2?11.7:14.5,laneZ=k=>k%2?[-4,10]:[10,-4],HOLE=[-4.6,10.6]
+const flightBase=k=>k===0?0:k*TFH+.4
+function flights(o){let f=[],top=topFloor(o);for(let i of o){let t=TL[i];if(t?.k==='floor'&&t.n>0)f.push([t.n-1,t.n*TFH+.4])}if(hasRoof(o))f.push([top,roofY(o)]);return f}
+const inHole=(lx,lz,k)=>Math.abs(lx-laneX(k))<1.35&&lz>HOLE[0]&&lz<HOLE[1]
 const TOOLCOL=['#9ca3af','#60a5fa','#34d399','#fbbf24','#f472b6','#7dd3fc','#ff6b6b']
 let tw={popping:[],root:null,mine:null,theirs:null,pads:[],plaza:[],blocks:[],bunnies:[],shots:[],balls:[],elev:null,hook:null,tick:0,save:0,rotor:[],fire:0,swing:0,cool:0,toolObj:null,friend:null,key:'',turretT:0,send:0,board:null,wheel:null,spinning:0}
 // ---- helpers ----
@@ -59,19 +64,22 @@ for(let [t,x,y,z] of [['TOWER',114,1.3,-46],['BUNNY',-114,1.3,0],['BILLION',0,78
 // ---- floors ----
 let palNow=0
 function floorShell(g,k){let t=typeOf(k),[name,c1,c2,emo]=FT[t],y=k*TFH,P=PALS[palNow]||PALS[0],trim=P[3]==='rainbow'?['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7'][k%6]:P[3]||c2
-if(k>0)block(0,y+.2,0,THALF*2,.4,THALF*2,trim,g);block(0,y+.42,0,THALF*2-.4,.04,THALF*2-.4,c1,g)
-for(let x of [-1,1])for(let z of [-1,1])block(x*(THALF-.3),y+TFH/2,z*(THALF-.3),.6,TFH,.6,P[1],g)
-block(0,y+TFH-.25,0,THALF*2,.5,THALF*2,trim,g)
-let pane=(x,z,w,ry)=>{let o=twGlass(block(x,y+TFH/2,z,w,TFH-.9,.12,P[2],g),.26);o.rotation.y=ry}
-pane(0,-THALF+.1,THALF*2-.6,0);pane(-THALF+.1,0,THALF*2-.6,PI/2);pane(THALF-.1,0,THALF*2-.6,PI/2)
-if(k===0){pane(-5.2,THALF-.1,5.6,0);pane(5.2,THALF-.1,5.6,0);block(0,y+TFH-1.2,THALF-.1,4.8,1.5,.2,trim,g)}else pane(0,THALF-.1,THALF*2-.6,0)
-keepIt(twLabel(emo+' '+name+(k?' • floor '+(k+1):''),y+TFH-1.3,group(0,0,THALF+.4,g),3.6,trim))
-if(k>=1)for(let h of k===1?[0,1]:[k]){twGlass(tube(g,5.6,h*TFH+TFH/2,5.4,1.25,TFH,'#c7f0ff'),.18);keepIt(glow(hoop(g,5.6,h*TFH+.5,5.4,1.25,.06,'#fde047'),'#fbbf24',.4)).rotation.x=PI/2}}
-function furnish2(g,t,j,y){y+=.45
+if(k>0)holeSlab(g,y,laneX(k-1),trim,c1);else block(0,.02,0,HX*2-.4,.04,HZ*2-.4,c1,g)
+for(let x of [-1,0,1])for(let z of [-1,1])block(x*(HX-.3),y+TFH/2,z*(HZ-.3),.6,TFH,.6,P[1],g);for(let x of [-1,1])block(x*(HX-.3),y+TFH/2,0,.6,TFH,.6,P[1],g)
+for(let z of [-1,1])block(0,y+TFH-.25,z*(HZ-.25),HX*2,.5,.5,trim,g);for(let x of [-1,1])block(x*(HX-.25),y+TFH-.25,0,.5,.5,HZ*2,trim,g)
+let pane=(x,z,w,ry)=>{let o=twGlass(block(x,y+TFH/2,z,w,TFH-.9,.12,P[2],g),.24);o.rotation.y=ry}
+pane(0,-HZ+.1,HX*2-.6,0);pane(-HX+.1,0,HZ*2-.6,PI/2);pane(HX-.1,0,HZ*2-.6,PI/2)
+if(k===0){pane(-9.2,HZ-.1,13.4,0);pane(9.2,HZ-.1,13.4,0);block(0,y+TFH-.55,HZ-.1,4.8,.6,.2,trim,g)}else pane(0,HZ-.1,HX*2-.6,0)
+keepIt(twLabel(emo+' '+name+(k?' • floor '+(k+1):''),y+TFH-1.3,group(-8,0,HZ+.4,g),3.6,trim))}
+function holeSlab(g,y,lx,c,c1){let x0=lx-1.35,x1=lx+1.35,[z0,z1]=HOLE,S=(a,b,c0,d,col,yy,h)=>{if(b-a>.01&&d-c0>.01)block((a+b)/2,yy,(c0+d)/2,b-a,h,d-c0,col,g)}
+for(let [col,yy,h,m] of [[c,y+.2,.4,0],[c1,y+.42,.04,.2]]){S(-HX+m,x0,-HZ+m,HZ-m,col,yy,h);S(x1,HX-m,-HZ+m,HZ-m,col,yy,h);S(x0,x1,-HZ+m,z0,col,yy,h);S(x0,x1,z1,HZ-m,col,yy,h)}}
+function stairs(g,k,yt){let yb=flightBase(k),[zs,ze]=laneZ(k),x=laneX(k),q=group(0,0,0,g);for(let i=0;i<SN;i++){let yi=yb+(i+1)*(yt-yb)/SN,z=zs+(ze-zs)*(i+.5)/SN,h=Math.max(.1,yi-yb);block(x,yb+h/2,z,2.5,h,Math.abs(ze-zs)/SN+.02,i%2?'#e2e8f0':'#cbd5e1',q);block(x,yi-.02,z,2.55,.05,Math.abs(ze-zs)/SN,'#f59e0b',q)}
+for(let j of [-1,1])strand(q,[[x+j*1.3,yb+1,zs],[x+j*1.3,yt+1,ze]],.05,'#64748b');q.userData.fl=k;fuse(q);return q}
+function furnish2(g,t,j,y){y+=y?.45:.05
 const chair=(x,z,c)=>{block(x,y+.45,z,.6,.12,.6,c,g);block(x,y+.2,z,.1,.4,.1,'#555',g)},plant=(x,z)=>{tube(g,x,y+.35,z,.45,.7,'#b45309');egg(g,x,y+1.3,z,.7,.9,.7,'#22a35a')},lit=(o,c,n=.6)=>keepIt(glow(o,c,n))
 const F={
-'0,0':()=>{block(-3,y+.55,-4,5,1.1,1.2,'#7c4a2d',g);block(-3,y+1.12,-4,5.2,.08,1.4,'#f5deb3',g);block(0,y+.02,3,2.6,.03,9,'#d7263d',g);plant(-6.5,-6.5);plant(6.5,-6.5);plant(-6.5,2)},
-'0,1':()=>{tube(g,3,y+.3,-2,1.7,.6,'#e5e7eb');lit(tube(g,3,y+.62,-2,1.5,.06,'#7dd3fc'),'#38bdf8',.5);tube(g,3,y+1.2,-2,.25,1.6,'#e5e7eb');lit(egg(g,3,y+2.1,-2,.5,.35,.5,'#bae6fd'),'#7dd3fc')},
+'0,0':()=>{block(-11,y+.55,9.5,5,1.1,1.2,'#7c4a2d',g);block(-11,y+1.12,9.5,5.2,.08,1.4,'#f5deb3',g);block(0,y+.02,8.5,2.6,.03,7,'#d7263d',g);plant(-14.6,10.6);plant(-14.6,-10.6);plant(14.6,-10.6);keepIt(twLabel('💰 Welcome!',2.6,group(-11,0,9.5,g),2.4,'#c9a86a'))},
+'0,1':()=>{tube(g,7,y+.3,9,1.7,.6,'#e5e7eb');lit(tube(g,7,y+.62,9,1.5,.06,'#7dd3fc'),'#38bdf8',.5);tube(g,7,y+1.2,9,.25,1.6,'#e5e7eb');lit(egg(g,7,y+2.1,9,.5,.35,.5,'#bae6fd'),'#7dd3fc')},
 '1,0':()=>{for(let [x,z] of [[-4,-4],[0,-4],[-4,0],[0,0]]){tube(g,x,y+.75,z,.8,.08,'#fff7ed');tube(g,x,y+.38,z,.08,.75,'#6b4226');chair(x-1.1,z,'#e07a3f');chair(x+1.1,z,'#e07a3f')}},
 '1,1':()=>{block(4.5,y+.55,-3,1.2,1.1,7,'#6b4226',g);block(4.5,y+1.12,-3,1.4,.08,7.2,'#fde68a',g);block(4.5,y+1.55,-5,.8,.8,.7,'#9ca3af',g);for(let i=0;i<4;i++)egg(g,4.5,y+1.28,-2+i*.8,.15,.17,.15,'#ffffff');for(let i=0;i<6;i++)block(4.5,y+3.9,-6+i*1.2,1.8,.12,1.2,i%2?'#ffffff':'#e07a3f',g)},
 '2,0':()=>{for(let i=0;i<6;i++){let x=-4.5+(i%3)*4,z=-4+Math.floor(i/3)*4.5;block(x,y+.7,z,2.6,.1,1.3,'#f8fafc',g);block(x,y+.35,z,.1,.7,1.2,'#94a3b8',g);lit(block(x,y+1.25,z-.4,1,.65,.06,'#60a5fa',g),'#3b82f6',.5);chair(x,z+1,'#1f2937')}},
@@ -111,42 +119,46 @@ F[t+','+j]?.()}
 function buildPiece(g,i){let t=TL[i],q=group(0,0,0,g),z=BELT-TOW
 if(t.k==='drop'){let n=t.n,x=dropX(n),c=TOOLCOL[n];block(x,1.6,z-1.4,.35,3.2,.35,'#6b7280',q);block(x,3.1,z-.7,.3,.3,1.6,'#6b7280',q);block(x,2.7,z,1.4,1,1.4,c,q);mesh(new T.ConeGeometry(.6,.7,4),c,x,1.9,z,q).rotation.set(PI,PI/4,0);keepIt(twLabel(['Dropper','#2','#3','Gold','Pink','Diamond','Rainbow'][n],3.9,group(x,0,z,q),1.8,c))}
 if(t.k==='wash'){let x=washX(t.n),c=['#7dd3fc','#f9a8d4','#c4b5fd'][t.n];for(let j of [-1,1])block(x,1.2,z+j*.95,.4,2.4,.3,c,q);keepIt(glow(block(x,2.45,z,.5,.3,2.3,c,q),c,.6));keepIt(glow(egg(q,x,1.6,z,.3,.3,.3,'#ffffff'),c,.8))}
+if(t.k==='fdrop'){let y=t.n*TFH+.45,c=TOOLCOL[t.n%7];block(-8.5,y+.35,-9.5,10,.3,1.6,'#374151',q);for(let j of [-1,1])block(-8.5,y+.62,-9.5+j*.85,10,.25,.1,'#facc15',q);block(-12,y+1.6,-10.9,.35,3.2,.35,'#6b7280',q);block(-12,y+3.1,-10.2,.3,.3,1.6,'#6b7280',q);block(-12,y+2.7,-9.5,1.4,1,1.4,c,q);mesh(new T.ConeGeometry(.6,.7,4),c,-12,y+1.9,-9.5,q).rotation.set(PI,PI/4,0);twGlass(tube(q,-3,(y+1.2)/2,-9.5,.7,y+1.2,'#86efac'),.35);keepIt(glow(hoop(q,-3,y+1.2,-9.5,.72,.08,'#22c55e'),'#22c55e',.8)).rotation.x=PI/2;keepIt(twLabel('💵 Cash chute → Sock Bank',y+2.6,group(-3,0,-9.5,q),3,'#15803d'))}
 if(t.k==='mega'){let a=t.n*1.1;keepIt(glow(egg(q,BANKX+Math.cos(a)*1.6,2.9+(t.n%3)*.4,z+Math.sin(a)*1.6,.22,.22,.22,'#fde047'),'#facc15',1))}
 if(t.k==='turret'){let [x,zz]=TURRETS[t.n];zz-=TOW;tube(q,x,.5,zz,.9,1,'#475569');tube(q,x,1.1,zz,.6,.3,'#334155');q.userData.turret=[x,zz]}
-if(t.k==='floor')floorShell(q,t.n)
-if(t.k==='fx')furnish2(q,typeOf(t.floor),t.n,t.floor*TFH)
-if(t.k==='roof'){block(0,.2,0,THALF*2,.4,THALF*2,'#475569',q);keepIt(glow(hoop(q,0,.43,1.5,3.2,.12,'#fde047'),'#facc15',.6)).rotation.x=PI/2;block(-1.1,.43,1.5,.4,.02,3,'#ffffff',q);block(1.1,.43,1.5,.4,.02,3,'#ffffff',q);block(0,.43,1.5,1.8,.02,.4,'#ffffff',q);for(let j=0;j<4;j++){let a=j*PI/2;block(Math.sin(a)*(THALF-.1),.9,Math.cos(a)*(THALF-.1),j%2?.12:THALF*2,1,j%2?THALF*2:.12,'#e2e8f0',q)}}
-if(t.k==='heli'){let h=group(0,.4,1.5,q);egg(h,0,1,0,1.1,.9,1.6,'#ef4444');keepIt(twGlass(egg(h,0,1.15,.9,.8,.6,.8,'#bfe8ff'),.6));tube(h,0,1.1,-2.2,.18,2.6,'#ef4444').rotation.x=PI/2;for(let j of [-1,1])block(j*.8,.1,0,.12,.12,2.6,'#374151',h);tube(h,0,1.9,0,.1,.3,'#374151');q.userData.heli=1}
-if(t.k==='spire'){tube(q,0,1,-5,1.6,1.2,'#cbd5e1');tube(q,0,8.4,-5,.15,14,'#e2e8f0',.6);keepIt(glow(egg(q,0,15.7,-5,.4,.4,.4,'#fef08a'),'#fde047',1))}
-if(t.k==='crown'){let c=group(0,16.4,-5,q);c.scale.setScalar(1.6);lathe(c,0,0,0,[[.9,0],[1,.8]],GOLD);for(let j=0;j<7;j++){let a=j*PI*2/7;mesh(new T.ConeGeometry(.22,.6,5),GOLD,Math.sin(a)*.95,1,Math.cos(a)*.95,c);keepIt(glow(egg(c,Math.sin(a)*1.0,.4,Math.cos(a)*1.0,.12,.12,.12,['#ef4444','#3b82f6','#22c55e'][j%3]),'#ffffff',.3))}}
-fuse(q)
-if(q.userData.heli){let r=group(0,2.8,1.5,q);block(0,0,0,5.5,.06,.3,'#1f2937',r);block(0,0,0,.3,.06,5.5,'#1f2937',r);tw.rotor.push(r)}
+if(t.k==='floor'){if(t.n){floorShell(q,t.n);stairs(g,t.n-1,t.n*TFH+.4)}else{keepIt(twLabel('💰 BILLIONAIRE TOWER',7.3,group(0,0,HZ+.6,q),7,'#d97706'));for(let i=0;i<11;i++){let a=i/10;keepIt(glow(egg(q,-2.8+a*5.6,6.6+Math.sin(a*PI)*.5,HZ+.3,.14,.14,.14,'#fde047'),'#facc15',1))}for(let j of [-1,1])keepIt(glow(block(j*2.6,3,HZ+.25,.25,6,.25,'#fde047',q),'#facc15',.8));block(0,.03,HZ+3,2.6,.04,6,'#d7263d',q)}}
+if(t.k==='fx'){if(t.floor){let sg=group(0,0,0,q);sg.scale.set(1.6,1,1.3);furnish2(sg,typeOf(t.floor),t.n,t.floor*TFH)}else furnish2(q,0,t.n,0)}
+if(t.k==='roof'){holeSlab(q,0,laneX(topFloor(ownedNow)),'#475569','#64748b');keepIt(glow(hoop(q,0,.43,0,3.2,.12,'#fde047'),'#facc15',.6)).rotation.x=PI/2;block(-1.1,.43,0,.4,.02,3,'#ffffff',q);block(1.1,.43,0,.4,.02,3,'#ffffff',q);block(0,.43,0,1.8,.02,.4,'#ffffff',q);for(let z of [-1,1])block(0,.9,z*(HZ-.1),HX*2,1,.12,'#e2e8f0',q);for(let x of [-1,1])block(x*(HX-.1),.9,0,.12,1,HZ*2,'#e2e8f0',q)}
+if(t.k==='heli'){let h=group(0,.4,0,q);egg(h,0,1,0,1.1,.9,1.6,'#ef4444');keepIt(twGlass(egg(h,0,1.15,.9,.8,.6,.8,'#bfe8ff'),.6));tube(h,0,1.1,-2.2,.18,2.6,'#ef4444').rotation.x=PI/2;for(let j of [-1,1])block(j*.8,.1,0,.12,.12,2.6,'#374151',h);tube(h,0,1.9,0,.1,.3,'#374151');q.userData.heli=1}
+if(t.k==='spire'){tube(q,-10,1,-7,1.6,1.2,'#cbd5e1');tube(q,-10,8.4,-7,.15,14,'#e2e8f0',.6);keepIt(glow(egg(q,-10,15.7,-7,.4,.4,.4,'#fef08a'),'#fde047',1))}
+if(t.k==='crown'){let c=group(-10,16.4,-7,q);c.scale.setScalar(1.6);lathe(c,0,0,0,[[.9,0],[1,.8]],GOLD);for(let j=0;j<7;j++){let a=j*PI*2/7;mesh(new T.ConeGeometry(.22,.6,5),GOLD,Math.sin(a)*.95,1,Math.cos(a)*.95,c);keepIt(glow(egg(c,Math.sin(a)*1.0,.4,Math.cos(a)*1.0,.12,.12,.12,['#ef4444','#3b82f6','#22c55e'][j%3]),'#ffffff',.3))}}
+q.userData.fl=t.k==='floor'||t.k==='fdrop'?t.n:t.k==='fx'?t.floor:0;fuse(q)
+if(q.userData.heli){let r=group(0,2.8,0,q);r.userData.rotor=1;block(0,0,0,5.5,.06,.3,'#1f2937',r);block(0,0,0,.3,.06,5.5,'#1f2937',r);}
 if(q.userData.turret){let [x,zz]=q.userData.turret,h=group(x,1.5,zz,q);egg(h,0,0,0,.55,.45,.55,'#ef4444');tube(h,0,0,-.7,.14,1,'#1f2937').rotation.x=PI/2;keepIt(glow(egg(h,.25,.2,-.45,.08,.08,.08,'#fde047'),'#fde047',1));h.userData.head=1}
 return q}
 function drawTower(pl,owned,name,mine,pal=0){palNow=pal;let g=group(pl.x,0,pl.z+TOW,tw.root),z=BELT-TOW
-block(0,.08,0,THALF*2+1,.16,THALF*2+1,'#cbd5e1',g)
+block(0,.01,0,HX*2+1,.02,HZ*2+1,'#cbd5e1',g)
 block(.5,.35,z,28,.3,1.6,'#374151',g);for(let x=-13;x<14;x+=1.2)block(x,.52,z,.12,.04,1.5,'#6b7280',g);for(let j of [-1,1])block(.5,.62,z+j*.85,28,.25,.1,'#facc15',g)
 block(BANKX,1,z,2.2,2,2.6,'#16a34a',g);block(BANKX,2.05,z,2.4,.15,2.8,'#facc15',g);keepIt(glow(block(BANKX-1.11,.9,z,.05,.8,1.4,'#111827',g),'#22c55e',.4));keepIt(twLabel('🏦 SOCK BANK',3,group(BANKX,0,z,g),2.6,'#16a34a'))
-keepIt(twLabel(name+' Tower • Plate '+pl.n,1.6,group(0,0,THALF+10,g),5.2,mine?'#d97706':'#6d28d9'))
+keepIt(twLabel(name+' Tower • Plate '+pl.n,1.6,group(0,0,HZ+4.5,g),5.2,mine?'#d97706':'#6d28d9'))
 fuse(g)
-let parts=group(0,0,0,g),top=group(0,0,0,g);g.userData={pl,parts,top,owned:[...owned],pal};for(let i of owned)if(TL[i])addPiece(g,i)
-top.position.y=roofY(owned)-.4;return g}
-function addPiece(g,i){palNow=g.userData.pal||0;return buildPiece(['roof','heli','spire','crown'].includes(TL[i].k)?g.userData.top:g.userData.parts,i)}
-function emptyPlate(pl,claimable){let g=group(pl.x,0,pl.z+TOW,tw.root);block(0,.08,0,THALF*2+1,.16,THALF*2+1,'#cbd5e1',g);keepIt(twLabel(claimable?'🏗️ Plate '+pl.n+' is free!':'Plate '+pl.n,1.6,group(0,0,THALF+10,g),4.4,'#475569'));fuse(g);return g}
+let parts=group(0,0,0,g),top=group(0,0,0,g),gs=group(0,0,0,parts);floorShell(gs,0);gs.userData.fl=0;fuse(gs);g.userData={pl,parts,top,owned:[...owned],pal,rs:null};for(let i of owned)if(TL[i]&&!['roof','heli','spire','crown'].includes(TL[i].k))addPiece(g,i)
+rebuildTop(g);return g}
+function rebuildTop(g){let u=g.userData,o=u.owned;for(let c of [...u.top.children]){u.top.remove(c);clearModel(c)}if(u.rs){u.parts.remove(u.rs);clearModel(u.rs);u.rs=null}
+u.top.position.y=roofY(o)-.4;for(let i of o)if(['roof','heli','spire','crown'].includes(TL[i]?.k))addPiece(g,i);if(hasRoof(o)){palNow=u.pal||0;u.rs=stairs(u.parts,topFloor(o),roofY(o))}}
+let ownedNow=[]
+function addPiece(g,i){palNow=g.userData.pal||0;ownedNow=g.userData.owned;return buildPiece(['roof','heli','spire','crown'].includes(TL[i].k)?g.userData.top:g.userData.parts,i)}
+function emptyPlate(pl,claimable){let g=group(pl.x,0,pl.z+TOW,tw.root);block(0,.01,0,HX*2+1,.02,HZ*2+1,'#cbd5e1',g);keepIt(twLabel(claimable?'🏗️ Plate '+pl.n+' is free!':'Plate '+pl.n,1.6,group(0,0,HZ+4.5,g),4.4,'#475569'));fuse(g);return g}
 // ---- pads ----
 function padAt(pl,lx,lz,y,col,text,dark){let [x,z]=W(pl,lx,lz),g=group(x,y,z,tw.root);keepIt(glow(block(0,.12,0,2.4,.24,2.4,col,g),col,.55));block(0,.03,0,2.8,.06,2.8,'#1f2937',g);let l=twLabel(text,2.1,g,3.6,dark);return {g,x,z,y,l,wait:0}}
-const GSLOTS=[[-12,12],[-6,12],[0,12]],LSLOTS=[[-6,TOW+5.5],[-2.5,TOW+5.5],[1,TOW+5.5]]
-function reachable(t,o){if(t.k==='fx')return t.floor===0?o.includes(twIdx('floor',0)):o.includes(twIdx('floor',t.floor));if(t.loc==='roof')return hasRoof(o);return true}
+const GSLOTS=[[-12,0],[-6,0],[0,0]],LSLOTS=[[-10,8],[-6,8],[-2,8]]
+function reachable(t,o){if(t.k==='fdrop')return o.includes(twIdx('floor',t.n));if(t.k==='fx')return t.floor===0?o.includes(twIdx('floor',0)):o.includes(twIdx('floor',t.floor));if(t.loc==='roof')return hasRoof(o);return true}
 function nextItems(){let out=[],o=[...TW.owned];for(let i=0;out.length<3;i++){ensure(i+2);if(twHas(i))continue;if(!reachable(TL[i],o))break;out.push(i);o.push(i)}return out}
 function nextGear(){return TGEAR.find(t=>!TW.gear.includes(t[0])&&TW.owned.length>t[3])}
 function clearPads(){for(let p of tw.pads){tw.root.remove(p.g);clearModel(p.g)}tw.pads=[];tw.cpad=null}
 function drawPads(){clearPads();let pl=myPlot()
-if(!pl){for(let p of PLOTS)if(p.n-1!==tw.friend?.plot){let q=padAt(p,0,12,0,'#f59e0b','🏗️ Claim plate '+p.n,'#b45309');q.claim=p.n-1;tw.pads.push(q)}return}
+if(!pl){for(let p of PLOTS)if(p.n-1!==tw.friend?.plot){let q=padAt(p,0,HZ+2.5,0,'#f59e0b','🏗️ Claim plate '+p.n,'#b45309');q.claim=p.n-1;tw.pads.push(q)}return}
 let used={};nextItems().forEach(i=>{let t=TL[i],L=t.loc,y=levelY(L,TW.owned),key=L==='g'?'g':y,s=(used[key]=(used[key]||0)+1)-1,[lx,lz]=(L==='g'?GSLOTS:LSLOTS)[Math.min(2,s)],p=padAt(pl,lx,lz,y,'#22c55e',t.name+' • '+(t.cost?fmt(t.cost):'FREE'),'#15803d');p.item=i;p.where=y<1?(L==='g'?'':'in the lobby'):hasRoof(TW.owned)&&Math.abs(y-roofY(TW.owned))<.5?'on the roof':'on floor '+(Math.round((y-.4)/TFH)+1);tw.pads.push(p)})
-let gq=nextGear();if(gq){let p=padAt(pl,6,12,0,'#3b82f6','FREE '+gq[1]+' '+gq[2],'#1e3a8a');p.gear=gq;tw.pads.push(p)}
-if(TW.owned.includes(CROWN)){let p=padAt(pl,-6,16,0,'#a855f7','♻️ Rebirth → ×'+(TW.reb+2)+' money','#6b21a8');p.reb=1;tw.pads.push(p)}
-let pp=padAt(pl,12,16,0,'#e879f9','🎨 Paint my tower','#a21caf');pp.paint=1;tw.pads.push(pp)
-let c=padAt(pl,BANKX,BELT+3.4,0,'#facc15','💰 Collect '+fmt(TW.bank),'#a16207');c.collect=1;tw.pads.push(c);tw.cpad=c}
+let gq=nextGear();if(gq){let p=padAt(pl,6,0,0,'#3b82f6','FREE '+gq[1]+' '+gq[2],'#1e3a8a');p.gear=gq;tw.pads.push(p)}
+if(TW.owned.includes(CROWN)){let p=padAt(pl,-12,4.5,0,'#a855f7','♻️ Rebirth → ×'+(TW.reb+2)+' money','#6b21a8');p.reb=1;tw.pads.push(p)}
+let pp=padAt(pl,-6,4.5,0,'#e879f9','🎨 Paint my tower','#a21caf');pp.paint=1;tw.pads.push(pp)
+let c=padAt(pl,9.6,BELT+3.4,0,'#facc15','💰 Collect '+fmt(TW.bank),'#a16207');c.collect=1;tw.pads.push(c);tw.cpad=c}
 const upstairs=()=>tw.pads.find(p=>p.item!=null&&p.y>1)
 // ---- build everything ----
 function wakeTower(){if(!townRoot)return;if(tw.root&&tw.root.parent===townRoot&&tw.key===twKey())return
@@ -154,11 +166,11 @@ if(tw.root){killBlocks();townRoot.remove(tw.root);clearModel(tw.root)}Object.ass
 tw.root=group(0,0,0,townRoot);fixPlot();tw.key=twKey()
 let f=typeof NET!=='undefined'&&NET.friend,me=youName()!=='friend'?youName():meAcct?.().name,mp=myPlot()
 for(let pl of PLOTS){let i=pl.n-1;if(i===TW.plot)tw.mine=drawTower(pl,TW.owned,me?me+'’s':'Your',true,TW.pal);else if(f&&tw.friend&&i===tw.friend.plot)tw.theirs=drawTower(pl,tw.friend.owned||[],f.name+'’s',false,tw.friend.pal||0);else emptyPlate(pl,TW.plot==null)}
-tw.cab=null;if(mp){let [x,z]=W(mp,5.6,TOW+5.4);tw.cab=group(x,0,z,tw.root);tw.cab.visible=TW.owned.includes(twIdx('floor',1));keepIt(glow(tube(tw.cab,0,.08,0,1.15,.16,'#fde047'),'#facc15',.5))}tw.elev={y:0,to:0,need:false}
+tw.cab=null;tw.elev=null
 buildPlaza();lobbyWalls();drawPads();towerHud(true);towerSend(true)}
 const twKey=()=>[TW.plot,TW.pal,typeof NET!=='undefined'&&NET.friend?NET.friend.name:'',tw.friend?.plot,tw.friend?.pal,(tw.friend?.owned||[]).length].join('|')
 function fixPlot(){if(TW.plot!=null&&tw.friend&&tw.friend.plot===TW.plot&&!(typeof NET!=='undefined'&&NET.host)){let taken=tw.friend.plot,free=PLOTS.map(p=>p.n-1).find(i=>i!==taken);TW.plot=free;twSave();setTimeout(()=>say('🏗️ '+(NET.friend?.name||'Your friend')+' already had plate '+(taken+1)+', so your tower moved to plate '+(free+1),4),300)}}
-function lobbyWalls(){for(let i=solids.length-1;i>=0;i--)if(solids[i].tw)solids.splice(i,1);let add=(pl,owned)=>{if(!pl||!owned.includes(twIdx('floor',0)))return;let x=pl.x,z=pl.z+TOW,h=5.6,S=(x0,x1,z0,z1)=>solids.push({x0,x1,z0,z1,h,tw:1});S(x-THALF,x+THALF,z-THALF-.2,z-THALF+.2);S(x-THALF-.2,x-THALF+.2,z-THALF,z+THALF);S(x+THALF-.2,x+THALF+.2,z-THALF,z+THALF);S(x-THALF,x-2.4,z+THALF-.2,z+THALF+.2);S(x+2.4,x+THALF,z+THALF-.2,z+THALF+.2)}
+function lobbyWalls(){for(let i=solids.length-1;i>=0;i--)if(solids[i].tw)solids.splice(i,1);let add=(pl,o)=>{if(!pl)return;let x=pl.x,z=pl.z+TOW,h=5.6,S=(x0,x1,z0,z1)=>solids.push({x0,x1,z0,z1,h,tw:1});S(x-HX,x+HX,z-HZ-.2,z-HZ+.2);S(x-HX-.2,x-HX+.2,z-HZ,z+HZ);S(x+HX-.2,x+HX+.2,z-HZ,z+HZ);S(x-HX,x-2.4,z+HZ-.2,z+HZ+.2);S(x+2.4,x+HX,z+HZ-.2,z+HZ+.2)}
 add(myPlot(),TW.owned);if(tw.friend?.plot!=null)add(PLOTS[tw.friend.plot],tw.friend.owned||[])}
 // ---- plaza: leaderboard, daily spin, secret codes ----
 function buildPlaza(){let [bx,bz]=BOARD,g=group(bx,0,bz,tw.root);for(let j of [-1,1])block(j*3.4,2.5,0,.3,5,.3,'#334155',g);block(0,4.6,-.05,7.3,5.5,.3,'#1e293b',g);let a=document.createElement('canvas');a.width=512;a.height=384;let m=new T.Mesh(new T.PlaneGeometry(7,5.25),new T.MeshBasicMaterial({map:new T.CanvasTexture(a)}));m.material.map.colorSpace=T.SRGBColorSpace;m.position.set(0,4.6,.12);g.add(m);sign('CODE: SOCKS',4.6,group(0,0,-.7,g));tw.board={a,m};drawBoard()
@@ -175,38 +187,41 @@ function useCode(t){let k=String(t).trim().toUpperCase().replace(/[^A-Z]/g,''),c
 function codeMenu(){menu('🔑 Secret codes','Codes are hidden around Billionaire Tower. Look everywhere — even way up high!',[['Close',()=>resume()]]);let f=typeForm(t=>{if(d.open)d.close();resume();useCode(t)},'Type a code…');f.id='talkform';f.querySelector('button').textContent='Use code';$('items').before(f)}
 // ---- standing on floors ----
 function towerYs(owned){let ys=[];for(let i of owned){let t=TL[i];if(t?.k==='floor'&&t.n>0)ys.push(t.n*TFH+.4)}if(hasRoof(owned))ys.push(roofY(owned));return ys}
-function towerFloor(p){let y=0,look=(pl,owned)=>{if(!pl)return;let x=pl.x,z=pl.z+TOW;if(Math.abs(p.x-x)>THALF+.2||Math.abs(p.z-z)>THALF+.2)return;for(let h of towerYs(owned))if(h>y&&p.y>=h-.45)y=h}
+function towerFloor(p){let y=0,look=(pl,o)=>{if(!pl)return;let x=pl.x,z=pl.z+TOW,lx=p.x-x,lz=p.z-z;if(Math.abs(lx)>HX+.2||Math.abs(lz)>HZ+.2)return;let top=topFloor(o)
+for(let i of o){let t=TL[i];if(t?.k!=='floor'||t.n<1)continue;let h=t.n*TFH+.4;if(h>y&&p.y>=h-.45&&!inHole(lx,lz,t.n-1))y=h}
+if(hasRoof(o)){let h=roofY(o);if(h>y&&p.y>=h-.45&&!inHole(lx,lz,top))y=h}
+for(let [k,yt] of flights(o)){if(Math.abs(lx-laneX(k))>1.3)continue;let [zs,ze]=laneZ(k),u=(lz-zs)/(ze-zs);if(u<-.02||u>1.02)continue;let n=Math.min(SN-1,Math.max(0,Math.floor(u*SN))),yb=flightBase(k),h=yb+(n+1)*(yt-yb)/SN;if(h>y&&p.y>=h-.47)y=h}}
 look(myPlot(),TW.owned);if(tw.friend?.plot!=null&&tw.friend.plot!==TW.plot)look(PLOTS[tw.friend.plot],tw.friend.owned||[])
-if(tw.cab?.visible&&Math.hypot(p.x-tw.cab.position.x,p.z-tw.cab.position.z)<1.3&&p.y>=tw.elev.y-.6)y=Math.max(y,tw.elev.y)
 return y}
 function towerEdge(p){p.x=T.MathUtils.clamp(p.x,-118,118);p.z=T.MathUtils.clamp(p.z,TWZ-48,TWZ+70);let pl=myPlot();if(!pl||tw.hook)return;let x=pl.x,z=pl.z+TOW
-if(p.y>=5&&Math.abs(p.x-x)<THALF+1.2&&Math.abs(p.z-z)<THALF+1.2){p.x=T.MathUtils.clamp(p.x,x-THALF+.45,x+THALF-.45);p.z=T.MathUtils.clamp(p.z,z-THALF+.45,z+THALF-.45)}}
+if(p.y>=5&&Math.abs(p.x-x)<HX+1.2&&Math.abs(p.z-z)<HZ+1.2){p.x=T.MathUtils.clamp(p.x,x-HX+.45,x+HX-.45);p.z=T.MathUtils.clamp(p.z,z-HZ+.45,z+HZ-.45)}}
 // ---- buying ----
 function buyItem(i){let t=TL[i];if(TW.cash<t.cost){say('💵 You need '+fmt(t.cost-TW.cash)+' more for '+t.name,1.6);return false}
-TW.cash-=t.cost;TW.owned.push(i);ensure(TW.owned.length+20);twSave();let g=addPiece(tw.mine,i);tw.mine.userData.owned.push(i);g.scale.setScalar(.01);g.userData.pop=0;tw.popping.push(g)
-if(t.k==='floor'){tw.mine.userData.top.position.y=roofY(TW.owned)-.4;if(t.n===1&&tw.cab)tw.cab.visible=true;if(t.n===0)lobbyWalls()}
+TW.cash-=t.cost;TW.owned.push(i);ensure(TW.owned.length+20);twSave();tw.mine.userData.owned.push(i);let g=addPiece(tw.mine,i);g.scale.setScalar(.01);g.userData.pop=0;tw.popping.push(g)
+if(t.k==="floor"&&t.n>0&&hasRoof(TW.owned)||t.k==="roof")rebuildTop(tw.mine)
 floaty(hero.position.x,hero.position.y+3.2,hero.position.z,'🏗️',.7,1.2)
 if(t.k==='crown'){say('👑 YOU ARE A BILLIONAIRE! Keep building higher, or rebirth for ×'+(TW.reb+2)+' money!',6);tw.fire=8;if(life.started)remember?.('Became a billionaire in Billionaire Tower')}else say('🏗️ Built: '+t.name+'!',2)
-towerSend();drawPads();let up=upstairs();if(up&&Math.abs(up.y-hero.position.y)>1){let h='⬆️ A green pad is waiting '+up.where+' — take the elevator!';setTimeout(()=>{if(inTower())say(h,3.5)},2100)}return true}
+towerSend();drawPads();let up=upstairs();if(up&&Math.abs(up.y-hero.position.y)>1){let h='⬆️ A green pad is waiting '+up.where+' — take the stairs!';setTimeout(()=>{if(inTower())say(h,3.5)},2100)}return true}
 function takeGear(q){TW.gear.push(q[0]);TW.tool=q[0];twSave();say(q[1]+' You got the '+q[2]+'! Press F or tap USE',3.5);floaty(hero.position.x,3,hero.position.z,q[1],.8,1.4);drawPads();toolBar()}
 function rebirth(){menu('♻️ Rebirth?','Your tower goes back to the beginning, but you will earn ×'+(TW.reb+2)+' money forever. You keep your plate, your paint and all your gear.',[['♻️ Yes, rebirth!',()=>{resume();TW.reb++;TW.cash=0;TW.bank=0;TW.owned=[];twSave();tw.key='';wakeTower();say('♻️ Rebirth '+TW.reb+'! Now you earn ×'+rebMult()+' money',4);towerSend()}],['Not yet',()=>resume()]])}
 function paintMenu(){menu('🎨 Paint my tower','Pick the colors for your columns, glass and stripes.',PALS.map((p,i)=>[(TW.pal===i?'✅ ':'')+p[0],()=>{resume();TW.pal=i;twSave();tw.key='';wakeTower();say('🎨 Your tower is now '+p[0]+'!',2.5);towerSend()}]))}
-function claim(i){TW.plot=i;twSave();tw.key='';wakeTower();say('🏗️ Plate '+(i+1)+' is yours! Step on the green pad for a FREE dropper.',4);towerSend()}
+function claim(i){TW.plot=i;twSave();tw.key='';wakeTower();say('🏗️ Plate '+(i+1)+' is yours! Walk inside and step on the green pad for a FREE dropper.',4);towerSend()}
 // ---- cash blocks ----
 let blockGeo,blockMats
 function blockStuff(){if(blockGeo)return;blockGeo=new T.BoxGeometry(.55,.55,.55);blockMats=['#22c55e','#38bdf8','#f472b6','#facc15'].map(c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.25}))}
-function dropBlocks(){let pl=myPlot();if(!pl)return;blockStuff();let m0=2**megaWash(TW.owned)*allMult();for(let i of TW.owned){let t=TL[i];if(t?.k!=='drop')continue;let m=new T.Mesh(blockGeo,blockMats[0]);m.position.set(pl.x+dropX(t.n),2.1,pl.z+BELT);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:0})}}
-function moveBlocks(dt){let pl=myPlot();if(!pl)return;for(let b of [...tw.blocks]){let m=b.m;if(b.held)continue;if(m.position.y>.9)m.position.y=Math.max(.9,m.position.y-dt*5);else m.position.x+=dt*3.2;m.rotation.y+=dt
+function dropBlocks(){let pl=myPlot();if(!pl)return;blockStuff();let m0=2**megaWash(TW.owned)*allMult();for(let i of TW.owned){let t=TL[i];if(t?.k==='fdrop'){let fy=t.n*TFH+.45,m=new T.Mesh(blockGeo,blockMats[3]);m.position.set(pl.x-12,fy+2.1,pl.z-9.5);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:9,fy});continue}if(t?.k!=='drop')continue;let m=new T.Mesh(blockGeo,blockMats[0]);m.position.set(pl.x+dropX(t.n),2.1,pl.z+BELT);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:0})}}
+function moveBlocks(dt){let pl=myPlot();if(!pl)return;for(let b of [...tw.blocks]){let m=b.m;if(b.held)continue;if(b.fy!=null){if(m.position.y>b.fy+.9)m.position.y=Math.max(b.fy+.9,m.position.y-dt*5);else m.position.x+=dt*3.2;m.rotation.y+=dt;if(m.position.x>pl.x-3.6){TW.bank+=b.v;TW.earned+=b.v;tw.root.remove(m);tw.blocks.splice(tw.blocks.indexOf(b),1)}continue}if(m.position.y>.9)m.position.y=Math.max(.9,m.position.y-dt*5);else m.position.x+=dt*3.2;m.rotation.y+=dt
 for(let n=0;n<3;n++)if(TW.owned.includes(twIdx('wash',n))&&b.w<=n&&m.position.x>pl.x+washX(n)){b.w=n+1;b.v*=2;m.material=blockMats[n+1]}
 if(m.position.x>pl.x+BANKX-1.2){TW.bank+=b.v;TW.earned+=b.v;tw.root.remove(m);tw.blocks.splice(tw.blocks.indexOf(b),1)}}}
 function killBlocks(){for(let b of tw.blocks)b.m.parent?.remove(b.m);tw.blocks=[]}
 // ---- dust bunnies and turrets ----
 function bunnyModel(){let g=group(0,0,0,tw.root);egg(g,0,.5,0,.5,.45,.5,'#9ca3af');egg(g,0,.9,.1,.35,.32,.32,'#b8bec8');for(let j of [-1,1]){tube(g,j*.15,1.3,0,.07,.5,'#9ca3af');egg(g,j*.12,.98,.38,.07,.08,.04,'#111827')}egg(g,0,.88,.42,.05,.04,.04,'#f9a8d4');fuse(g);return g}
 const turretCount=()=>TW.owned.filter(i=>TL[i]?.k==='turret').length
-function bunnyTick(dt,p){let pl=myPlot();if(!pl)return;let tc=turretCount();if(TW.owned.length>=4&&tw.bunnies.length<2+Math.min(2,tc)&&Math.random()<dt/(tc?14:22)){let x=pl.x+(Math.random()<.5?-19:19),g=bunnyModel();g.position.set(x,0,pl.z+rnd(4,16));tw.bunnies.push({g,mode:'in',home:[x,g.position.z]});if(!tc)say('🐰 A dust bunny is sneaking in to steal your cash!',2.5)}
+function bunnyTick(dt,p){let pl=myPlot();if(!pl)return;let tc=turretCount();if(TW.owned.length>=4&&tw.bunnies.length<2+Math.min(2,tc)&&Math.random()<dt/(tc?14:22)){let x=pl.x+rnd(-12,12),g=bunnyModel();g.position.set(x,0,pl.z+HZ+7);tw.bunnies.push({g,mode:'in',home:[x,g.position.z],way:[[pl.x,pl.z+HZ+1.5],[pl.x,pl.z+HZ-2]]});if(!tc)say('🐰 A dust bunny is sneaking in to steal your cash!',2.5)}
 for(let b of [...tw.bunnies]){let g=b.g,go=(x,z,sp)=>{let dx=x-g.position.x,dz=z-g.position.z,d=Math.hypot(dx,dz);if(d<.3)return true;g.position.x+=dx/d*Math.min(d,sp*dt);g.position.z+=dz/d*Math.min(d,sp*dt);g.rotation.y=Math.atan2(dx,dz);g.position.y=Math.abs(Math.sin(timer*12))*.25;return false}
 if(b.float){g.position.y+=dt*2.5;if(g.position.y>7)poof(b,true);continue}
-if(b.mode==='in'){let t=tw.blocks.find(q=>!q.held&&q.m.position.y<1);if(!t){go(...b.home,2);continue}if(go(t.m.position.x,pl.z+BELT+1.1,3.4)){b.mode='out';b.loot=t;t.held=true;g.add(t.m);t.m.position.set(0,1.5,0)}}
+if(b.way?.length){if(go(...b.way[0],3))b.way.shift();continue}
+if(b.mode==='in'){let t=tw.blocks.find(q=>!q.held&&q.m.position.y<1);if(!t){go(...b.home,2);continue}if(go(t.m.position.x,pl.z+BELT+1.1,3.4)){b.mode='out';b.loot=t;t.held=true;g.add(t.m);t.m.position.set(0,1.5,0);b.way=[[pl.x,pl.z+HZ-2],[pl.x,pl.z+HZ+1.5]]}}
 else if(go(...b.home,3)){tw.bunnies.splice(tw.bunnies.indexOf(b),1);g.remove(b.loot.m);tw.root.remove(g);clearModel(g);say('🐰 A dust bunny ran off with '+fmt(b.loot.v)+'!',2.5);tw.blocks.splice(tw.blocks.indexOf(b.loot),1);continue}
 if(Math.hypot(p.x-g.position.x,p.z-g.position.z)<1.2&&p.y<1.5)poof(b,true)}}
 function poof(b,bonus=true){if(!tw.bunnies.includes(b))return;let g=b.g;floaty(g.position.x,1.4,g.position.z,'💨',.7,.9);if(b.loot){TW.cash+=b.loot.v;g.remove(b.loot.m);tw.blocks.splice(tw.blocks.indexOf(b.loot),1)}if(bonus){let x=Math.max(5,Math.round(income()*4));TW.cash+=x;floaty(g.position.x,2.3,g.position.z,'💵',.6,1.2)}tw.bunnies.splice(tw.bunnies.indexOf(b),1);tw.root.remove(g);clearModel(g)}
@@ -228,16 +243,13 @@ let hitAt=(c,r,cone=true)=>{for(let b of [...tw.bunnies]){let d=b.g.position.clo
 if(k==='foam'||k==='glow'){hitAt(p,k==='glow'?3.8:2.9);if(k==='glow')floaty(p.x+f.x*1.5,p.y+1.6,p.z+f.z*1.5,'✨',.5,.5)}
 if(k==='chicken'){hitAt(p,2.8,false);floaty(p.x,p.y+2.8,p.z,'🐔',.8,.9);say('🐔 SQUEAK!',1)}
 if(k==='bubble'||k==='banana'){let m=k==='bubble'?twGlass(egg(tw.root,p.x,p.y+1.4,p.z,.35,.35,.35,'#a5f3fc'),.55):egg(tw.root,p.x,p.y+1.4,p.z,.13,.12,.35,'#facc15');tw.shots.push({m,v:f.clone().multiplyScalar(k==='bubble'?13:11).setY(k==='banana'?6:0),k,life:1.6,hit:hitAt})}
-if(k==='hook'){let ys=[],near=null,mp=myPlot(),fp=tw.friend?.plot!=null?PLOTS[tw.friend.plot]:null;for(let [pl,o] of [[mp,TW.owned],[fp,tw.friend?.owned||[]]]){if(!pl)continue;if(Math.abs(p.x-pl.x)<THALF+7&&Math.abs(p.z-pl.z-TOW)<THALF+7){ys=towerYs(o);near=pl}}
-let up=ys.filter(y=>y>p.y+1).sort((a,b)=>a-b)[0],to;if(near&&up!=null)to=new T.Vector3(T.MathUtils.clamp(p.x,near.x-THALF+1,near.x+THALF-1),up,T.MathUtils.clamp(p.z,near.z+TOW-THALF+1,near.z+TOW+THALF-1));else to=p.clone().add(f.clone().multiplyScalar(11)).setY(p.y+7)
+if(k==='hook'){let ys=[],near=null,mp=myPlot(),fp=tw.friend?.plot!=null?PLOTS[tw.friend.plot]:null;for(let [pl,o] of [[mp,TW.owned],[fp,tw.friend?.owned||[]]]){if(!pl)continue;if(Math.abs(p.x-pl.x)<HX+7&&Math.abs(p.z-pl.z-TOW)<HZ+7){ys=towerYs(o);near=pl}}
+let up=ys.filter(y=>y>p.y+1).sort((a,b)=>a-b)[0],to;if(near&&up!=null)to=new T.Vector3(T.MathUtils.clamp(p.x,near.x-HX+1,near.x+HX-1),up,T.MathUtils.clamp(p.z,near.z+TOW-HZ+1,near.z+TOW+HZ-1));else to=p.clone().add(f.clone().multiplyScalar(11)).setY(p.y+7)
 let rope=strand(tw.root,[[p.x,p.y+1.5,p.z],[(p.x+to.x)/2,(p.y+to.y)/2+1.5,(p.z+to.z)/2],[to.x,to.y+.3,to.z]],.04,'#78350f');tw.hook={from:p.clone(),to,t:0,rope};say(near&&up!=null?'🪝 Up to the next floor!':'🪝 Wheee!',1.2)}}
 function shotTick(dt){for(let s of [...tw.shots]){s.v.y-=s.k==='banana'?dt*14:0;s.m.position.addScaledVector(s.v,dt);s.life-=dt;let hit=tw.bunnies.some(b=>b.g.position.distanceTo(s.m.position.clone().setY(b.g.position.y))<1.2);if(hit||s.life<0||s.m.position.y<.1){if(hit||s.k==='banana')s.hit(s.m.position.clone().setY(0),1.6,false);tw.root.remove(s.m);clearModel(s.m);tw.shots.splice(tw.shots.indexOf(s),1)}}}
 function hookTick(dt,p){let h=tw.hook;if(!h)return;h.t+=dt/.55;let k=Math.min(1,h.t);p.lerpVectors(h.from,h.to,k*k*(3-2*k));p.y+=Math.sin(PI*k)*1.2;vy=0;if(k>=1){p.copy(h.to);tw.root.remove(h.rope);clearModel(h.rope);tw.hook=null}}
 // ---- elevator ----
-function elevTick(dt,p){let e=tw.elev,c=tw.cab;if(!e||!c?.visible)return;if(Math.abs(e.y-e.to)>.01){let s=Math.sign(e.to-e.y);e.y+=s*Math.min(Math.abs(e.to-e.y),dt*Math.max(8,Math.abs(e.to-e.y)/3));c.position.y=e.y;return}
-let close=Math.hypot(p.x-c.position.x,p.z-c.position.z)<1.15,inside=close&&Math.abs(p.y-e.y)<.7;if(close&&!inside&&p.y>e.y+.7&&!act){e.to=p.y;say('🛗 The elevator is coming!',1.2);return}if(!inside){e.need=false;return}if(e.need||act)return;e.need=true
-let ys=[['🏛️ Lobby',0]];for(let i of TW.owned){let t=TL[i];if(t?.k==='floor'&&t.n>0)ys.push([FT[typeOf(t.n)][3]+' '+FT[typeOf(t.n)][0]+' (floor '+(t.n+1)+')',t.n*TFH+.4])}ys.sort((a,b)=>a[1]-b[1]);if(hasRoof(TW.owned))ys.push(['🚁 Roof',roofY(TW.owned)])
-let pad=upstairs();menu('🛗 Elevator',pad?'⭐ Your next green pad is '+pad.where+'.':'Which floor?',ys.map(([n,y])=>[(pad&&Math.abs(pad.y-y)<.5?'⭐ ':'')+n,()=>{resume();e.to=y;e.need=true}]))}
+function elevTick(){}
 // ---- HUD ----
 function towerHud(on){let h=$('tcash');if(!h){h=document.createElement('div');h.id='tcash';document.body.append(h);let t=document.createElement('div');t.id='ttools';document.body.append(t)}h.hidden=!on;$('ttools').hidden=!on||!TW.gear.length;if(on){let b=TW.boost-Date.now();h.innerHTML='<b>'+fmt(TW.cash)+'</b><span>+'+fmt(income())+'/s'+(TW.reb?' • ♻️×'+rebMult():'')+(b>0?' • ⚡×2 '+Math.floor(b/60e3)+':'+String(Math.floor(b/1e3)%60).padStart(2,'0'):'')+'</span>';toolBar()}}
 function toolBar(){let t=$('ttools');if(!t)return;let key=TW.gear.join()+TW.tool;if(t.dataset.k===key)return;t.dataset.k=key;t.innerHTML='';for(let g of TGEAR.filter(g=>TW.gear.includes(g[0]))){let b=document.createElement('button');b.textContent=g[1];b.title=g[2];b.className=TW.tool===g[0]?'on':'';b.onclick=()=>{TW.tool=TW.tool===g[0]?null:g[0];twSave();toolBar()};t.append(b)}if(TW.tool){let u=document.createElement('button');u.className='use';u.textContent='USE';u.onclick=useTool;t.append(u)}}
@@ -245,9 +257,10 @@ setInterval(()=>{let on=!!(party&&run&&hero&&inTower(hero.position));towerHud(on
 // ---- every frame ----
 function towerTick(dt,p){wakeTower();if(!run)return;tw.tick+=dt;tw.cool-=dt;tw.swing=Math.max(0,tw.swing-dt);holdTool()
 for(let g of [...tw.popping]){g.userData.pop+=dt*2.2;let k=Math.min(1,g.userData.pop);g.scale.setScalar(.01+.99*(1-(1-k)**3)*(1+Math.sin(k*PI)*.15));if(k>=1){g.scale.setScalar(1);tw.popping.splice(tw.popping.indexOf(g),1)}}
-for(let r of tw.rotor)r.rotation.y+=dt*9
+for(let t of [tw.mine,tw.theirs])t?.userData.top.traverse(o=>{if(o.userData.rotor)o.rotation.y+=dt*9})
+insideView(p)
 if(tw.spinning>0){tw.spinning-=dt;tw.wheel.rotation.z+=dt*(4+tw.spinning*6);if(tw.spinning<=0)spinPrize()}
-if(tw.tick>=2){tw.tick-=2;dropBlocks();let f=floorInc()*2,pl=myPlot();if(f>0&&pl){TW.cash+=f;TW.earned+=f;if(Math.random()<.35)floaty(pl.x,10,pl.z+TOW+THALF,'💵',.7,1.4)}}
+if(tw.tick>=2){tw.tick-=2;dropBlocks();let f=floorInc()*2,pl=myPlot();if(f>0&&pl){TW.cash+=f;TW.earned+=f;if(Math.random()<.35)floaty(pl.x,10,pl.z+TOW+HZ,'💵',.7,1.4)}}
 moveBlocks(dt);if((tw.save+=dt)>.6){tw.save=0;tw.cpad?.l.userData.draw('💰 Collect '+fmt(TW.bank));twSave();drawBoard()}if((tw.send+=dt)>3){tw.send=0;towerSend()}
 let pl=myPlot();if(pl&&(tw.fire>0||TW.owned.includes(CROWN)&&Math.random()<dt/3)){tw.fire-=dt;if(Math.random()<dt*6)floaty(pl.x+rnd(-8,8),roofY(TW.owned)+rnd(18,30),pl.z+TOW-5+rnd(-6,6),some(['🎆','🎇','✨','💥']),1.6,1.3)}
 hookTick(dt,p);elevTick(dt,p);shotTick(dt);turretTick(dt);if(act)return;bunnyTick(dt,p)
@@ -259,6 +272,8 @@ function towerWelcome(){say(TW.plot==null?'💰 Welcome to Billionaire Tower! Pi
 // ---- with a friend ----
 function towerSend(ask=false){if(typeof netSend==='function'&&typeof NET!=='undefined'&&NET.friend)netSend({t:'tower',owned:TW.owned,plot:TW.plot,cash:Math.floor(TW.cash),pal:TW.pal,ask})}
 function towerHear(m){if(m.t==='tower'){let o=(Array.isArray(m.owned)?m.owned:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<100000);ensure(Math.max(0,...o)+2);tw.friend={owned:o,plot:Number.isInteger(m.plot)&&m.plot>=0&&m.plot<PLOTS.length?m.plot:null,cash:+m.cash||0,pal:Number.isInteger(m.pal)?m.pal:0};if(m.ask)towerSend(false)
-let th=tw.theirs;if(party&&inTower()&&th&&tw.key!==twKey()&&tw.friend.plot===th.userData.pl.n-1&&(tw.friend.pal||0)===(th.userData.pal||0)&&o.length>th.userData.owned.length&&th.userData.owned.every(i=>o.includes(i))){for(let i of o.filter(i=>!th.userData.owned.includes(i))){addPiece(th,i);th.userData.owned.push(i)}th.userData.top.position.y=roofY(o)-.4;tw.key=twKey();lobbyWalls()}drawBoard();return}
+let th=tw.theirs;if(party&&inTower()&&th&&tw.key!==twKey()&&tw.friend.plot===th.userData.pl.n-1&&(tw.friend.pal||0)===(th.userData.pal||0)&&o.length>th.userData.owned.length&&th.userData.owned.every(i=>o.includes(i))){for(let i of o.filter(i=>!th.userData.owned.includes(i))){th.userData.owned.push(i);if(!['roof','heli','spire','crown'].includes(TL[i].k))addPiece(th,i)}rebuildTop(th);tw.key=twKey();lobbyWalls()}drawBoard();return}
 if(m.t==='bonk'&&party&&inTower()&&run&&!act){let p=hero.position,d=new T.Vector3(p.x-(+m.x||0),0,p.z-(+m.z||0));if(d.length()<.01)d.set(0,0,1);d.normalize();let k=m.tool==='bubble'?0:2.4;p.x+=d.x*k;p.z+=d.z*k;vy=m.tool==='bubble'?13:8;floaty(p.x,p.y+2.8,p.z,{bubble:'🫧',banana:'🍌',chicken:'🐔',glow:'✨'}[m.tool]||'💥',.8,1);say(m.tool==='banana'?'🍌 You slipped on a banana!':m.tool==='bubble'?'🫧 You got bubbled!':'💥 BONK!',1.4)}}
 const press2=press;press=function(k){if(k==='f'&&party&&run&&inTower()&&TW.tool&&!near)return useTool();press2(k)}
+
+function insideView(p){for(let t of [tw.mine,tw.theirs]){if(!t)continue;let pl=t.userData.pl,inside=Math.abs(p.x-pl.x)<HX&&Math.abs(p.z-pl.z-TOW)<HZ,pf=inside?Math.floor(p.y/TFH+.1):1e9;for(let c of t.userData.parts.children)c.visible=(c.userData.fl||0)<=pf;t.userData.top.visible=pf>topFloor(t.userData.owned);if(t===tw.mine)for(let q of tw.pads)q.g.visible=q.y<(pf+1)*TFH}}
