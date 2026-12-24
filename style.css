@@ -218,3 +218,4 @@ dialog p{margin:10px 0 18px;font-weight:500}
 #ttools button{width:48px;height:48px;border-radius:14px;border:0;background:#fff;font-size:24px;box-shadow:0 3px 0 #0002}
 #ttools button.on{background:#fde047;outline:3px solid #ca8a04}
 #ttools button.use{background:#ef4444;color:#fff;font:900 14px system-ui;height:56px}
+#trestart{position:fixed;top:118px;right:14px;z-index:6;border:0;border-radius:16px;padding:8px 14px;background:#fff;color:#334155;font:800 15px system-ui;box-shadow:0 3px 0 #0002}#trestart[hidden]{display:none}

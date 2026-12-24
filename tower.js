@@ -263,7 +263,7 @@ function elevTick(){}
 // ---- HUD ----
 function towerHud(on){let h=$('tcash');if(!h){h=document.createElement('div');h.id='tcash';document.body.append(h);let t=document.createElement('div');t.id='ttools';document.body.append(t)}h.hidden=!on;$('ttools').hidden=!on||!TW.gear.length&&!TW.laser;if(on){let b=TW.boost-Date.now();h.innerHTML='<b>'+fmt(TW.cash)+'</b><span>+'+fmt(income())+'/s'+(TW.reb?' • ♻️×'+rebMult():'')+(b>0?' • ⚡×2 '+Math.floor(b/60e3)+':'+String(Math.floor(b/1e3)%60).padStart(2,'0'):'')+(fxMult()>1?' • 🔥×'+fxMult():'')+(fxOn('speed')?' • ☕':'')+(fxOn('jump')?' • 🦘':'')+(fxOn('shield')?' • 🛡️':'')+'</span>';toolBar()}}
 function toolBar(){let t=$('ttools');if(!t)return;let key=TW.gear.join()+TW.tool+TW.laser+TW.laserOn;if(t.dataset.k===key)return;t.dataset.k=key;t.innerHTML='';for(let g of TGEAR.filter(g=>TW.gear.includes(g[0]))){let b=document.createElement('button');b.textContent=g[1];b.title=g[2];b.className=TW.tool===g[0]?'on':'';b.onclick=()=>{TW.tool=TW.tool===g[0]?null:g[0];twSave();toolBar()};t.append(b)}if(TW.laser){let l=document.createElement('button');l.textContent=TW.laserOn?'🔴':'⚪';l.title='Lasers '+(TW.laserOn?'ON':'OFF');l.className=TW.laserOn?'on laserbtn':'laserbtn';l.onclick=()=>setLasers(!TW.laserOn);t.prepend(l)}if(TW.tool){let u=document.createElement('button');u.className='use';u.textContent='USE';u.onclick=useTool;t.append(u)}}
-setInterval(()=>{let on=!!(party&&run&&hero&&inTower(hero.position));towerHud(on);if(!on&&tw.toolObj)holdTool()},250)
+setInterval(()=>{let on=!!(party&&run&&hero&&inTower(hero.position));towerHud(on);let rb=$('trestart');if(!rb){rb=document.createElement('button');rb.id='trestart';rb.textContent='↺ Restart';rb.onclick=towerRestartMenu;document.body.append(rb)}rb.hidden=!on||TW.plot==null;if(!on&&tw.toolObj)holdTool()},250)
 // ---- every frame ----
 function towerTick(dt,p){wakeTower();if(!run)return;tw.tick+=dt;tw.cool-=dt;tw.swing=Math.max(0,tw.swing-dt);holdTool()
 for(let g of [...tw.popping]){g.userData.pop+=dt*2.2;let k=Math.min(1,g.userData.pop);g.scale.setScalar(.01+.99*(1-(1-k)**3)*(1+Math.sin(k*PI)*.15));if(k>=1){g.scale.setScalar(1);tw.popping.splice(tw.popping.indexOf(g),1)}}
@@ -287,6 +287,7 @@ let th=tw.theirs;if(party&&inTower()&&th&&tw.key!==twKey()&&tw.friend.plot===th.
 if(m.t==='bonk'&&party&&inTower()&&run&&!act){let p=hero.position;floaty(p.x,p.y+2.8,p.z,{bubble:'🫧',banana:'🍌',chicken:'🐔',glow:'✨'}[m.tool]||'💥',.8,1);knockOut((m.tool==='banana'?'🍌 You slipped! ':m.tool==='bubble'?'🫧 Bubbled! ':'💥 BONK! ')+(NET.friend?.name||'Your friend')+' knocked you out!');return}
 if(m.t==='steal'){let amt=Math.floor(TW.bank*(ownedPower('vault')?.1:.5));TW.bank-=amt;twSave();netSend({t:'stolen',amt});if(amt>0)say('😱 '+(NET.friend?.name||'Your friend')+' stole '+fmt(amt)+' from your Sock Bank!',3.5);else say('😅 '+(NET.friend?.name||'Your friend')+' tried to rob your bank, but it was empty!',3);return}
 if(m.t==='stolen'){let a=Math.max(0,+m.amt||0);TW.cash+=a;twSave();say(a>0?'🤑 You grabbed '+fmt(a)+' from '+(NET.friend?.name||'their')+'’s bank!':'😤 Their bank was empty!',3);if(a>0)floaty(hero.position.x,3,hero.position.z,'💰',.8,1.2);return}
+if(m.t==='trestart'){towerRestart('↺ '+(NET.friend?.name||'Your friend')+' restarted both towers! Race to a billion!');return}
 if(m.t==='ko'&&NET.friend?.root){let r=NET.friend.root.position;floaty(r.x,r.y+2.4,r.z,'💥',1,1)}}
 const press2=press;press=function(k){if(k==='f'&&party&&run&&inTower()&&TW.tool&&!near)return useTool();press2(k)}
 
@@ -331,3 +332,8 @@ if(k==='x2c'){fx('x2c',120);say('🪩 Dance party! ×2 money for 2 minutes',3)}
 twSave()}
 let lastVy=0
 function powerTick(dt,p){if(fxOn('speed')&&!act){let [dx,dz]=walkDir();if(dx||dz){let m=dt*walkSpeed()*.5/Math.hypot(dx,dz);p.x+=dx*m;p.z+=dz*m;towerEdge(p);keepOut(p,.4)}}if(fxOn('jump')&&vy>8&&lastVy<=0.01)vy=15;lastVy=vy}
+
+// ---- restart: with a friend, both towers start over together ----
+function towerRestartMenu(){if(!run)return;let f=typeof NET!=='undefined'&&NET.friend;menu('↺ Restart the tower?',f?'You AND '+f.name+' both start over from nothing, at the same time. Who gets to a billion first?':'Your tower starts over from nothing. You keep your plate and paint.',[['↺ Yes, restart'+(f?' us both!':'!'),()=>{resume();if(f)netSend({t:'trestart'});towerRestart(f?'↺ You restarted both towers! Race to a billion!':'↺ Your tower starts over!')}],['No, keep building',()=>resume()]])}
+function towerRestart(msg){Object.assign(TW,{owned:[],cash:0,bank:0,gear:[],tool:null,laser:false,laserOn:false,reb:0,cd:{},fxu:{},tree:{},boost:0});twSave();towerSend();if(!(party&&inTower())){say(msg,4);return}
+if(d.open)d.close();tw.ko=0;clearPieces?.();hero.visible=true;tw.key='';wakeTower();let pl=myPlot();if(pl)hero.position.set(pl.x,0,pl.z+HZ+3);angle=0;vy=0;held.clear();say(msg,4);run=false;cancelAnimationFrame(raf);countdown(3)}
