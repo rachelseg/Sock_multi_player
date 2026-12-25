@@ -28,7 +28,7 @@ const CROWN=TL.findIndex(t=>t.k==='crown')
 const TGEAR=[['hook','🪝','Grappling hook',3],['foam','🗡️','Foam sword',6],['bubble','🫧','Bubble blaster',10],['banana','🍌','Banana launcher',15],['glow','✨','Glow sword',20],['chicken','🐔','Rubber chicken',26]]
 const PALS=[['Classic','#f8fafc','#bfe8ff',null],['Gold rush','#facc15','#fff1b8','#b45309'],['Bubblegum','#f9a8d4','#ffd1ea','#db2777'],['Midnight','#1e293b','#93c5fd','#6366f1'],['Mint','#6ee7b7','#d1fae5','#059669'],['Lava','#ef4444','#fecaca','#7f1d1d'],['Ocean','#0ea5e9','#bae6fd','#1e3a8a'],['Rainbow','#ffffff','#e9d5ff','rainbow']]
 // ---- saving ----
-let TW={cd:{},fxu:{},tree:{},laser:false,laserOn:false,v:3,cash:0,bank:0,owned:[],gear:[],reb:0,tool:null,plot:null,pal:0,codes:[],spin:'',boost:0,earned:0}
+let TW={fd:{},cd:{},fxu:{},tree:{},laser:false,laserOn:false,v:3,cash:0,bank:0,owned:[],gear:[],reb:0,tool:null,plot:null,pal:0,codes:[],spin:'',boost:0,earned:0}
 try{let s=JSON.parse(localStorage.sockTower||'{}');if(s.v!==3){s.owned=[];s.v=3}TW={...TW,...s}}catch{}
 ensure(TW.owned.length+20)
 const twSave=()=>{try{localStorage.sockTower=JSON.stringify(TW)}catch{}}
@@ -41,7 +41,7 @@ const boostMult=()=>(Date.now()<TW.boost?2:1)*fxMult(),rebMult=()=>1+TW.reb,allM
 const physWash=o=>o.filter(i=>TL[i]?.k==='wash').length,megaWash=o=>o.filter(i=>TL[i]?.k==='mega').length
 const isDrop=t=>t?.k==='drop'||t?.k==='fdrop'
 const floorInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]&&!isDrop(TL[i])?TL[i].inc:0),0)*allMult()
-const dropInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]?.k==='drop'?TL[i].inc:0),0)*2**(physWash(TW.owned)+megaWash(TW.owned))*allMult()+TW.owned.reduce((s,i)=>s+(TL[i]?.k==='fdrop'?TL[i].inc:0),0)*2**megaWash(TW.owned)*allMult()
+const dropInc=()=>TW.owned.reduce((s,i)=>s+(TL[i]?.k==='drop'?TL[i].inc:0),0)*2**(physWash(TW.owned)+megaWash(TW.owned))*allMult()+(TW.owned.reduce((s,i)=>s+(TL[i]?.k==='fdrop'?TL[i].inc:0),0)+extraInc())*2**megaWash(TW.owned)*allMult()
 const income=()=>floorInc()+dropInc()
 const topFloor=o=>Math.max(0,...o.map(i=>TL[i]?.k==='floor'?TL[i].n:0)),hasRoof=o=>o.includes(CROWN-3),roofY=o=>(topFloor(o)+1)*TFH+.4
 const levelY=(L,o)=>L==='g'?0:L==='roof'?roofY(o):L==='top'?(hasRoof(o)?roofY(o):topFloor(o)>0?topFloor(o)*TFH+.4:0):L>0?L*TFH+.4:0
@@ -163,14 +163,14 @@ let used={};nextItems().forEach(i=>{let t=TL[i],L=t.loc,y=levelY(L,TW.owned),key
 let gq=nextGear();if(gq){let p=padAt(pl,6,0,0,'#3b82f6','FREE '+gq[1]+' '+gq[2],'#1e3a8a');p.gear=gq;tw.pads.push(p)}
 if(TW.owned.includes(CROWN)){let p=padAt(pl,-12,4.5,0,'#a855f7','♻️ Rebirth → ×'+(TW.reb+2)+' money','#6b21a8');p.reb=1;tw.pads.push(p)}
 let pp=padAt(pl,-6,4.5,0,'#e879f9','🎨 Paint my tower','#a21caf');pp.paint=1;tw.pads.push(pp)
-laserPad();stationPads(pl);let c=padAt(pl,9.6,BELT+3.4,0,'#facc15','💰 Collect '+fmt(TW.bank),'#a16207');c.collect=1;tw.pads.push(c);tw.cpad=c}
+laserPad();stationPads(pl);xdPads(pl);let c=padAt(pl,9.6,BELT+3.4,0,'#facc15','💰 Collect '+fmt(TW.bank),'#a16207');c.collect=1;tw.pads.push(c);tw.cpad=c}
 const upstairs=()=>tw.pads.find(p=>p.item!=null&&p.y>1)
 // ---- build everything ----
 function wakeTower(){if(!townRoot)return;if(tw.root&&tw.root.parent===townRoot&&tw.key===twKey())return
 if(tw.root){killBlocks();townRoot.remove(tw.root);clearModel(tw.root)}Object.assign(tw,{rotor:[],popping:[],blocks:[],bunnies:[],shots:[],balls:[],pads:[],plaza:[],mine:null,theirs:null,hook:null})
 tw.root=group(0,0,0,townRoot);fixPlot();tw.key=twKey()
 let f=typeof NET!=='undefined'&&NET.friend,me=youName()!=='friend'?youName():meAcct?.().name,mp=myPlot()
-for(let pl of PLOTS){let i=pl.n-1;if(i===TW.plot)tw.mine=drawTower(pl,TW.owned,me?me+'’s':'Your',true,TW.pal);else if(f&&tw.friend&&i===tw.friend.plot)tw.theirs=drawTower(pl,tw.friend.owned||[],f.name+'’s',false,tw.friend.pal||0);else emptyPlate(pl,TW.plot==null)}
+for(let pl of PLOTS){let i=pl.n-1;if(i===TW.plot){tw.mine=drawTower(pl,TW.owned,me?me+'’s':'Your',true,TW.pal);xdDraw(tw.mine,TW.fd)}else if(f&&tw.friend&&i===tw.friend.plot){tw.theirs=drawTower(pl,tw.friend.owned||[],f.name+'’s',false,tw.friend.pal||0);xdDraw(tw.theirs,tw.friend.fd)}else emptyPlate(pl,TW.plot==null)}
 tw.cab=null;tw.elev=null
 tw.lzMine=mp?laserModel(mp):null;tw.lzTheirs=tw.friend?.plot!=null&&tw.friend.plot!==TW.plot?laserModel(PLOTS[tw.friend.plot]):null;tw.ko=0;buildPlaza();lobbyWalls();drawPads();towerHud(true);towerSend(true)}
 const twKey=()=>[TW.plot,TW.pal,typeof NET!=='undefined'&&NET.friend?NET.friend.name:'',tw.friend?.plot,tw.friend?.pal,(tw.friend?.owned||[]).length].join('|')
@@ -208,13 +208,13 @@ floaty(hero.position.x,hero.position.y+3.2,hero.position.z,'🏗️',.7,1.2)
 if(t.k==='crown'){say('👑 YOU ARE A BILLIONAIRE! Keep building higher, or rebirth for ×'+(TW.reb+2)+' money!',6);tw.fire=8;if(life.started)remember?.('Became a billionaire in Billionaire Tower')}else say('🏗️ Built: '+t.name+'!',2)
 towerSend();drawPads();let up=upstairs();if(up&&Math.abs(up.y-hero.position.y)>1){let h='⬆️ A green pad is waiting '+up.where+' — take the stairs!';setTimeout(()=>{if(inTower())say(h,3.5)},2100)}return true}
 function takeGear(q){TW.gear.push(q[0]);TW.tool=q[0];twSave();say(q[1]+' You got the '+q[2]+'! Press F or tap USE',3.5);floaty(hero.position.x,3,hero.position.z,q[1],.8,1.4);drawPads();toolBar()}
-function rebirth(){menu('♻️ Rebirth?','Your tower goes back to the beginning, but you will earn ×'+(TW.reb+2)+' money forever. You keep your plate, your paint and all your gear.',[['♻️ Yes, rebirth!',()=>{resume();TW.reb++;TW.cash=0;TW.bank=0;TW.owned=[];twSave();tw.key='';wakeTower();say('♻️ Rebirth '+TW.reb+'! Now you earn ×'+rebMult()+' money',4);towerSend()}],['Not yet',()=>resume()]])}
+function rebirth(){menu('♻️ Rebirth?','Your tower goes back to the beginning, but you will earn ×'+(TW.reb+2)+' money forever. You keep your plate, your paint and all your gear.',[['♻️ Yes, rebirth!',()=>{resume();TW.reb++;TW.cash=0;TW.bank=0;TW.owned=[];TW.fd={};twSave();tw.key='';wakeTower();say('♻️ Rebirth '+TW.reb+'! Now you earn ×'+rebMult()+' money',4);towerSend()}],['Not yet',()=>resume()]])}
 function paintMenu(){menu('🎨 Paint my tower','Pick the colors for your columns, glass and stripes.',PALS.map((p,i)=>[(TW.pal===i?'✅ ':'')+p[0],()=>{resume();TW.pal=i;twSave();tw.key='';wakeTower();say('🎨 Your tower is now '+p[0]+'!',2.5);towerSend()}]))}
 function claim(i){TW.plot=i;twSave();tw.key='';wakeTower();say('🏗️ Plate '+(i+1)+' is yours! Walk inside and step on the green pad for a FREE dropper.',4);towerSend()}
 // ---- cash blocks ----
 let blockGeo,blockMats
 function blockStuff(){if(blockGeo)return;blockGeo=new T.BoxGeometry(.55,.55,.55);blockMats=['#22c55e','#38bdf8','#f472b6','#facc15'].map(c=>new T.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.25}))}
-function dropBlocks(){let pl=myPlot();if(!pl)return;blockStuff();let m0=2**megaWash(TW.owned)*allMult();for(let i of TW.owned){let t=TL[i];if(t?.k==='fdrop'){let fy=t.n*TFH+.45,m=new T.Mesh(blockGeo,blockMats[3]);m.position.set(pl.x-12,fy+2.1,pl.z-9.5);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:9,fy});continue}if(t?.k!=='drop')continue;let m=new T.Mesh(blockGeo,blockMats[0]);m.position.set(pl.x+dropX(t.n),2.1,pl.z+BELT);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:0})}}
+function dropBlocks(){let pl=myPlot();if(!pl)return;blockStuff();let m0=2**megaWash(TW.owned)*allMult();for(let i of TW.owned){let t=TL[i];if(t?.k==='fdrop'){let fy=t.n*TFH+.45,m=new T.Mesh(blockGeo,blockMats[3]);m.position.set(pl.x-12,fy+2.1,pl.z-9.5);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:9,fy});for(let n=0;n<(TW.fd[t.n]||0);n++){let m2=new T.Mesh(blockGeo,blockMats[3]);m2.position.set(pl.x+XDX(n),fy+2.1,pl.z-9.5);tw.root.add(m2);tw.blocks.push({m:m2,v:xdInc(t.n,n)*2*m0,w:9,fy})}continue}if(t?.k!=='drop')continue;let m=new T.Mesh(blockGeo,blockMats[0]);m.position.set(pl.x+dropX(t.n),2.1,pl.z+BELT);tw.root.add(m);tw.blocks.push({m,v:t.inc*2*m0,w:0})}}
 function moveBlocks(dt){let pl=myPlot();if(!pl)return;for(let b of [...tw.blocks]){let m=b.m;if(b.held)continue;if(b.fy!=null){if(m.position.y>b.fy+.9)m.position.y=Math.max(b.fy+.9,m.position.y-dt*5);else m.position.x+=dt*3.2;m.rotation.y+=dt;if(m.position.x>pl.x-3.6){TW.bank+=b.v;TW.earned+=b.v;tw.root.remove(m);tw.blocks.splice(tw.blocks.indexOf(b),1)}continue}if(m.position.y>.9)m.position.y=Math.max(.9,m.position.y-dt*5);else m.position.x+=dt*3.2;m.rotation.y+=dt
 for(let n=0;n<3;n++)if(TW.owned.includes(twIdx('wash',n))&&b.w<=n&&m.position.x>pl.x+washX(n)){b.w=n+1;b.v*=2;m.material=blockMats[n+1]}
 if(m.position.x>pl.x+BANKX-1.2){TW.bank+=b.v;TW.earned+=b.v;tw.root.remove(m);tw.blocks.splice(tw.blocks.indexOf(b),1)}}}
@@ -277,12 +277,13 @@ laserTick(dt,p);if(koTick(dt,p))return;powerTick(dt,p);hookTick(dt,p);shotTick(d
 for(let q of [...tw.pads,...tw.plaza]){let on=Math.abs(p.x-q.x)<1.3&&Math.abs(p.z-q.z)<1.3&&Math.abs(p.y-q.y)<.9;if(q.armed===undefined)q.armed=!on;if(!on){q.armed=true;continue}if(!q.armed)continue;q.armed=false;{
 if(q.claim!=null)return claim(q.claim)
 if(q.station!=null)return useStation(q.station)
+if(q.xd!=null)return buyXd(q.xd)
 if(q.collect){if(TW.bank>=1){floaty(p.x,2.8,p.z,'💰',.8,1.2);say('💰 +'+fmt(TW.bank),1.6);TW.cash+=TW.bank;TW.bank=0;twSave();q.l.userData.draw('💰 Collect $0')}else say('🏦 The bank is empty. Wait for cash blocks!',1.5)}
 else if(q.laser)return laserStep();else if(q.gear)return takeGear(q.gear);else if(q.reb)return rebirth();else if(q.paint)return paintMenu();else if(q.spin)return dailySpin();else if(q.codes)return codeMenu();else if(q.item!=null){if(buyItem(q.item))return}}}}
 function towerWelcome(){say(TW.plot==null?'💰 Welcome to Billionaire Tower! Pick one of the 10 plates and step on its orange pad to claim it.':'💰 Billionaire Tower • '+fmt(TW.cash),5)}
 // ---- with a friend ----
-function towerSend(ask=false){if(typeof netSend==='function'&&typeof NET!=='undefined'&&NET.friend)netSend({t:'tower',owned:TW.owned,plot:TW.plot,cash:Math.floor(TW.cash),pal:TW.pal,laser:TW.laser,laserOn:TW.laserOn,ask})}
-function towerHear(m){if(m.t==='tower'){let o=(Array.isArray(m.owned)?m.owned:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<100000);ensure(Math.max(0,...o)+2);tw.friend={owned:o,plot:Number.isInteger(m.plot)&&m.plot>=0&&m.plot<PLOTS.length?m.plot:null,cash:+m.cash||0,pal:Number.isInteger(m.pal)?m.pal:0,laser:!!m.laser,laserOn:!!m.laserOn};if(party&&inTower()&&tw.root&&tw.friend.plot!==TW.plot&&tw.friend.plot!=null&&!tw.lzTheirs)tw.lzTheirs=laserModel(PLOTS[tw.friend.plot]);if(m.ask)towerSend(false)
+function towerSend(ask=false){if(typeof netSend==='function'&&typeof NET!=='undefined'&&NET.friend)netSend({t:'tower',fd:TW.fd,owned:TW.owned,plot:TW.plot,cash:Math.floor(TW.cash),pal:TW.pal,laser:TW.laser,laserOn:TW.laserOn,ask})}
+function towerHear(m){if(m.t==='tower'){let o=(Array.isArray(m.owned)?m.owned:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<100000);ensure(Math.max(0,...o)+2);tw.friend={owned:o,plot:Number.isInteger(m.plot)&&m.plot>=0&&m.plot<PLOTS.length?m.plot:null,cash:+m.cash||0,pal:Number.isInteger(m.pal)?m.pal:0,laser:!!m.laser,laserOn:!!m.laserOn,fd:Object.fromEntries(Object.entries(m.fd&&typeof m.fd==='object'?m.fd:{}).filter(([k,v])=>Number.isInteger(+k)&&+k>0&&+k<1e4&&Number.isInteger(v)&&v>0&&v<=3))};if(tw.theirs&&JSON.stringify(tw.theirs.userData.fdKey)!==JSON.stringify(tw.friend.fd)){tw.theirs.userData.fdKey=tw.friend.fd;xdDraw(tw.theirs,tw.friend.fd)}if(party&&inTower()&&tw.root&&tw.friend.plot!==TW.plot&&tw.friend.plot!=null&&!tw.lzTheirs)tw.lzTheirs=laserModel(PLOTS[tw.friend.plot]);if(m.ask)towerSend(false)
 let th=tw.theirs;if(party&&inTower()&&th&&tw.key!==twKey()&&tw.friend.plot===th.userData.pl.n-1&&(tw.friend.pal||0)===(th.userData.pal||0)&&o.length>th.userData.owned.length&&th.userData.owned.every(i=>o.includes(i))){for(let i of o.filter(i=>!th.userData.owned.includes(i))){th.userData.owned.push(i);if(!['roof','heli','spire','crown'].includes(TL[i].k))addPiece(th,i)}rebuildTop(th);tw.key=twKey();lobbyWalls()}drawBoard();return}
 if(m.t==='bonk'&&party&&inTower()&&run&&!act){let p=hero.position;floaty(p.x,p.y+2.8,p.z,{bubble:'🫧',banana:'🍌',chicken:'🐔',glow:'✨'}[m.tool]||'💥',.8,1);knockOut((m.tool==='banana'?'🍌 You slipped! ':m.tool==='bubble'?'🫧 Bubbled! ':'💥 BONK! ')+(NET.friend?.name||'Your friend')+' knocked you out!');return}
 if(m.t==='steal'){let amt=Math.floor(TW.bank*(ownedPower('vault')?.1:.5));TW.bank-=amt;twSave();netSend({t:'stolen',amt});if(amt>0)say('😱 '+(NET.friend?.name||'Your friend')+' stole '+fmt(amt)+' from your Sock Bank!',3.5);else say('😅 '+(NET.friend?.name||'Your friend')+' tried to rob your bank, but it was empty!',3);return}
@@ -335,5 +336,12 @@ function powerTick(dt,p){if(fxOn('speed')&&!act){let [dx,dz]=walkDir();if(dx||dz
 
 // ---- restart: with a friend, both towers start over together ----
 function towerRestartMenu(){if(!run)return;let f=typeof NET!=='undefined'&&NET.friend;menu('↺ Restart the tower?',f?'You AND '+f.name+' both start over from nothing, at the same time. Who gets to a billion first?':'Your tower starts over from nothing. You keep your plate and paint.',[['↺ Yes, restart'+(f?' us both!':'!'),()=>{resume();if(f)netSend({t:'trestart'});towerRestart(f?'↺ You restarted both towers! Race to a billion!':'↺ Your tower starts over!')}],['No, keep building',()=>resume()]])}
-function towerRestart(msg){Object.assign(TW,{owned:[],cash:0,bank:0,gear:[],tool:null,laser:false,laserOn:false,reb:0,cd:{},fxu:{},tree:{},boost:0});twSave();towerSend();if(!(party&&inTower())){say(msg,4);return}
+function towerRestart(msg){Object.assign(TW,{fd:{},owned:[],cash:0,bank:0,gear:[],tool:null,laser:false,laserOn:false,reb:0,cd:{},fxu:{},tree:{},boost:0});twSave();towerSend();if(!(party&&inTower())){say(msg,4);return}
 if(d.open)d.close();tw.ko=0;clearPieces?.();hero.visible=true;tw.key='';wakeTower();let pl=myPlot();if(pl)hero.position.set(pl.x,0,pl.z+HZ+3);angle=0;vy=0;held.clear();say(msg,4);run=false;cancelAnimationFrame(raf);countdown(3)}
+
+// ---- more droppers on every floor: each floor's belt holds 4 ----
+const XDX=n=>-10+n*2,fdIdx=k=>twIdx('fdrop',k),xdCost=(k,n)=>Math.round(TL[fdIdx(k)].cost*1.8**(n+1)*.95**Math.min(10,ownedPower('smart'))),xdInc=(k,n)=>TL[fdIdx(k)].cost*1.8**(n+1)/40
+const extraInc=()=>Object.entries(TW.fd).reduce((s,[k,c])=>{for(let n=0;n<c;n++)s+=xdInc(+k,n);return s},0)
+function xdDraw(g,fd){let u=g.userData;for(let x of u.xd||[]){u.parts.remove(x);clearModel(x)}u.xd=[];for(let [k,c] of Object.entries(fd||{})){k=+k;let y=k*TFH+.45,q=group(0,0,0,u.parts);for(let n=0;n<c;n++){let x=XDX(n),col=TOOLCOL[(k+n+1)%7];block(x,y+1.6,-10.9,.35,3.2,.35,'#6b7280',q);block(x,y+3.1,-10.2,.3,.3,1.6,'#6b7280',q);block(x,y+2.7,-9.5,1.4,1,1.4,col,q);mesh(new T.ConeGeometry(.6,.7,4),col,x,y+1.9,-9.5,q).rotation.set(PI,PI/4,0)}q.userData.fl=k;fuse(q);u.xd.push(q)}}
+function xdPads(pl){for(let i of TW.owned){let t=TL[i];if(t?.k!=='fdrop')continue;let k=t.n,c=TW.fd[k]||0;if(c>=3)continue;let q=padAt(pl,-7,-6.4,k*TFH+.4,'#22c55e','➕ Dropper '+(c+2)+'/4 • '+fmt(xdCost(k,c))+' • +'+fmt(xdInc(k,c)*allMult())+'/s','#15803d');q.xd=k;tw.pads.push(q)}}
+function buyXd(k){let c=TW.fd[k]||0,cost=xdCost(k,c);if(c>=3)return;if(TW.cash<cost)return say('💵 You need '+fmt(cost-TW.cash)+' more for another dropper',1.6);TW.cash-=cost;TW.fd[k]=c+1;twSave();xdDraw(tw.mine,TW.fd);say('🏗️ Floor '+(k+1)+' now has '+(c+2)+' droppers!',2);floaty(hero.position.x,hero.position.y+3,hero.position.z,'🏗️',.7,1.2);towerSend();drawPads()}
