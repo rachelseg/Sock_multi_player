@@ -59,8 +59,8 @@ function twLabel(text,y,parent,w=4.2,bg='#24233c'){let a=document.createElement(
 const keepIt=o=>{o.userData.keep=true;return o}
 const twGlass=(o,op=.28)=>{o.material.transparent=true;o.material.opacity=op;o.material.depthWrite=false;return keepIt(o)}
 // ---- the static world over there ----
-parks.tower=g=>{block(0,-.3,0,240,.6,130,'#8bd36f',g);block(0,.01,52,14,.03,26,'#d9d4e3',g);block(0,.01,0,236,.03,8,'#d9d4e3',g)
-for(let p of PLOTS){let x=p.x,z=p.z-TWZ;block(x,.02,z,38,.04,38,'#b7e59c',g);for(let zz of [-19,19])block(x,.06,z+zz,38,.1,.4,'#fff6c9',g);for(let xx of [-19,19])block(x+xx,.06,z,.4,.1,38,'#fff6c9',g)}
+parks.tower=g=>{block(0,-.3,0,240,.6,130,'#8bd36f',g);block(0,.02,52,14,.03,26,'#d9d4e3',g);block(0,.02,0,236,.03,8,'#d9d4e3',g)
+for(let p of PLOTS){let x=p.x,z=p.z-TWZ;block(x,.01,z,38,.02,38,'#b7e59c',g);for(let zz of [-19,19])block(x,.06,z+zz,38,.1,.4,'#fff6c9',g);for(let xx of [-19,19])block(x+xx,.06,z,.4,.1,38,'#fff6c9',g)}
 let cols=['#7aa5d8','#93b7e0','#a6c4ea','#8eb0d8','#b5cdee'];for(let i=0;i<40;i++){let x=-130+i%20*13.7,z=i<20?-72:-84,h=20+((i*37)%6)*10;block(x,h/2,z,9,h,9,cols[i%5],g);for(let y=3;y<h-2;y+=3)block(x,y,z+4.55,7,1,.05,'#e8f4ff',g)}
 for(let j of [-1,1])for(let i=0;i<5;i++){let z=-50+i*26,h=30+i*7;block(j*132,h/2,z,10,h,12,cols[i%5],g)}
 for(let i=0;i<16;i++){let x=-112+i*15;if(Math.abs(x)<9)continue;tube(g,x,1.4,45,.18,2.8,'#4b5563');egg(g,x,3.1,45,.4,.4,.4,'#fff3a8')}
@@ -69,7 +69,7 @@ for(let [t,x,y,z] of [['TOWER',114,1.3,-46],['BUNNY',-114,1.3,0],['BILLION',0,78
 // ---- floors ----
 let palNow=0
 function floorShell(g,k){let t=typeOf(k),[name,c1,c2,emo]=FT[t],y=k*TFH,P=PALS[palNow]||PALS[0],trim=P[3]==='rainbow'?['#ef4444','#f59e0b','#facc15','#22c55e','#3b82f6','#a855f7'][k%6]:P[3]||c2
-if(k>0)holeSlab(g,y,laneX(k-1),trim,c1);else block(0,.02,0,HX*2-.4,.04,HZ*2-.4,c1,g)
+if(k>0)holeSlab(g,y,laneX(k-1),trim,c1);else block(0,.08,0,HX*2-.4,.04,HZ*2-.4,c1,g)
 for(let x of [-1,0,1])for(let z of [-1,1])block(x*(HX-.3),y+TFH/2,z*(HZ-.3),.6,TFH,.6,P[1],g);for(let x of [-1,1])block(x*(HX-.3),y+TFH/2,0,.6,TFH,.6,P[1],g)
 for(let z of [-1,1])block(0,y+TFH-.25,z*(HZ-.25),HX*2,.5,.5,trim,g);for(let x of [-1,1])block(x*(HX-.25),y+TFH-.25,0,.5,.5,HZ*2,trim,g)
 let pane=(x,z,w,ry)=>{let o=twGlass(block(x,y+TFH/2,z,w,TFH-.9,.12,P[2],g),.24);o.rotation.y=ry}
@@ -80,7 +80,7 @@ function holeSlab(g,y,lx,c,c1){let x0=lx-1.35,x1=lx+1.35,[z0,z1]=HOLE,S=(a,b,c0,
 for(let [col,yy,h,m] of [[c,y+.2,.4,0],[c1,y+.42,.04,.2]]){S(-HX+m,x0,-HZ+m,HZ-m,col,yy,h);S(x1,HX-m,-HZ+m,HZ-m,col,yy,h);S(x0,x1,-HZ+m,z0,col,yy,h);S(x0,x1,z1,HZ-m,col,yy,h)}}
 function stairs(g,k,yt){let yb=flightBase(k),[zs,ze]=laneZ(k),x=laneX(k),q=group(0,0,0,g);for(let i=0;i<SN;i++){let yi=yb+(i+1)*(yt-yb)/SN,z=zs+(ze-zs)*(i+.5)/SN,h=Math.max(.1,yi-yb);block(x,yb+h/2,z,2.5,h,Math.abs(ze-zs)/SN+.02,i%2?'#e2e8f0':'#cbd5e1',q);block(x,yi-.02,z,2.55,.05,Math.abs(ze-zs)/SN,'#f59e0b',q)}
 for(let j of [-1,1])strand(q,[[x+j*1.3,yb+1,zs],[x+j*1.3,yt+1,ze]],.05,'#64748b');q.userData.fl=k;fuse(q);return q}
-function furnish2(g,t,j,y){y+=y?.45:.05
+function furnish2(g,t,j,y){y+=y?.45:.1
 const chair=(x,z,c)=>{block(x,y+.45,z,.6,.12,.6,c,g);block(x,y+.2,z,.1,.4,.1,'#555',g)},plant=(x,z)=>{tube(g,x,y+.35,z,.45,.7,'#b45309');egg(g,x,y+1.3,z,.7,.9,.7,'#22a35a')},lit=(o,c,n=.6)=>keepIt(glow(o,c,n))
 const F={
 '0,0':()=>{block(-11,y+.55,9.5,5,1.1,1.2,'#7c4a2d',g);block(-11,y+1.12,9.5,5.2,.08,1.4,'#f5deb3',g);block(0,y+.02,8.5,2.6,.03,7,'#d7263d',g);plant(-14.6,10.6);plant(-14.6,-10.6);plant(14.6,-10.6);keepIt(twLabel('💰 Welcome!',2.6,group(-11,0,9.5,g),2.4,'#c9a86a'))},
@@ -138,7 +138,7 @@ if(q.userData.heli){let r=group(0,2.8,0,q);r.userData.rotor=1;block(0,0,0,5.5,.0
 if(q.userData.turret){let [x,zz]=q.userData.turret,h=group(x,1.5,zz,q);egg(h,0,0,0,.55,.45,.55,'#ef4444');tube(h,0,0,-.7,.14,1,'#1f2937').rotation.x=PI/2;keepIt(glow(egg(h,.25,.2,-.45,.08,.08,.08,'#fde047'),'#fde047',1));h.userData.head=1}
 return q}
 function drawTower(pl,owned,name,mine,pal=0){palNow=pal;let g=group(pl.x,0,pl.z+TOW,tw.root),z=BELT-TOW
-block(0,.01,0,HX*2+1,.02,HZ*2+1,'#cbd5e1',g)
+block(0,.03,0,HX*2+1,.06,HZ*2+1,'#cbd5e1',g)
 block(.5,.35,z,28,.3,1.6,'#374151',g);for(let x=-13;x<14;x+=1.2)block(x,.52,z,.12,.04,1.5,'#6b7280',g);for(let j of [-1,1])block(.5,.62,z+j*.85,28,.25,.1,'#facc15',g)
 block(BANKX,1,z,2.2,2,2.6,'#16a34a',g);block(BANKX,2.05,z,2.4,.15,2.8,'#facc15',g);keepIt(glow(block(BANKX-1.11,.9,z,.05,.8,1.4,'#111827',g),'#22c55e',.4));keepIt(twLabel('🏦 SOCK BANK',3,group(BANKX,0,z,g),2.6,'#16a34a'))
 keepIt(twLabel(name+' Tower • Plate '+pl.n,1.6,group(0,0,HZ+4.5,g),5.2,mine?'#d97706':'#6d28d9'))
@@ -149,7 +149,7 @@ function rebuildTop(g){let u=g.userData,o=u.owned;for(let c of [...u.top.childre
 u.top.position.y=roofY(o)-.4;for(let i of o)if(['roof','heli','spire','crown'].includes(TL[i]?.k))addPiece(g,i);if(hasRoof(o)){palNow=u.pal||0;u.rs=stairs(u.parts,topFloor(o),roofY(o))}}
 let ownedNow=[]
 function addPiece(g,i){palNow=g.userData.pal||0;ownedNow=g.userData.owned;return buildPiece(['roof','heli','spire','crown'].includes(TL[i].k)?g.userData.top:g.userData.parts,i)}
-function emptyPlate(pl,claimable){let g=group(pl.x,0,pl.z+TOW,tw.root);block(0,.01,0,HX*2+1,.02,HZ*2+1,'#cbd5e1',g);keepIt(twLabel(claimable?'🏗️ Plate '+pl.n+' is free!':'Plate '+pl.n,1.6,group(0,0,HZ+4.5,g),4.4,'#475569'));fuse(g);return g}
+function emptyPlate(pl,claimable){let g=group(pl.x,0,pl.z+TOW,tw.root);block(0,.03,0,HX*2+1,.06,HZ*2+1,'#cbd5e1',g);keepIt(twLabel(claimable?'🏗️ Plate '+pl.n+' is free!':'Plate '+pl.n,1.6,group(0,0,HZ+4.5,g),4.4,'#475569'));fuse(g);return g}
 // ---- pads ----
 function padAt(pl,lx,lz,y,col,text,dark){let [x,z]=W(pl,lx,lz),g=group(x,y,z,tw.root);keepIt(glow(block(0,.12,0,2.4,.24,2.4,col,g),col,.55));block(0,.03,0,2.8,.06,2.8,'#1f2937',g);let l=twLabel(text,2.1,g,3.6,dark);return {g,x,z,y,l,wait:0}}
 const GSLOTS=[[-12,0],[-6,0],[0,0]],LSLOTS=[[-10,8],[-6,8],[-2,8]]
